@@ -1,0 +1,71 @@
+import 'dotenv/config';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { z } from 'zod';
+
+const backend_root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+const bool_flag = z
+  .enum(['true', 'false'])
+  .default('false')
+  .transform((value) => value === 'true');
+
+const valid_timezone = z.string().refine((value) => {
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone: value });
+    return true;
+  } catch {
+    return false;
+  }
+}, 'invalid timezone');
+
+const env_schema = z.object({
+  NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
+  PORT: z.coerce.number().int().min(1).max(65535).default(4000),
+  DATABASE_PATH: z.string().min(1).default('data/event_finder.sqlite'),
+  UPLOAD_DIR: z.string().min(1).default('uploads'),
+  MAX_UPLOAD_MB: z.coerce.number().positive().max(25).default(5),
+  CORS_ORIGINS: z.string().min(1).default('http://localhost:5173'),
+  COOKIE_SECURE: bool_flag,
+  SESSION_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(7),
+  BCRYPT_ROUNDS: z.coerce.number().int().min(10).max(15).default(12),
+  PASSWORD_RESET_ENABLED: bool_flag,
+  APP_TIMEZONE: valid_timezone.default('Asia/Manila'),
+  SPEED_WALK_KMH: z.coerce.number().positive().default(5),
+  SPEED_BIKE_KMH: z.coerce.number().positive().default(15),
+  SPEED_DRIVE_KMH: z.coerce.number().positive().default(40),
+  LEAVE_BUFFER_MIN: z.coerce.number().int().min(0).max(240).default(10),
+});
+
+const parsed = env_schema.safeParse(process.env);
+
+if (!parsed.success) {
+  const lines = parsed.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`);
+  console.error(`invalid environment configuration\n${lines.join('\n')}`);
+  process.exit(1);
+}
+
+const env = parsed.data;
+const kmh_to_mps = (kmh: number) => kmh / 3.6;
+
+export const MAX_ROUTE_ALTERNATIVES = 3;
+
+export const config = {
+  node_env: env.NODE_ENV,
+  port: env.PORT,
+  database_path: path.resolve(backend_root, env.DATABASE_PATH),
+  upload_dir: path.resolve(backend_root, env.UPLOAD_DIR),
+  max_upload_bytes: Math.round(env.MAX_UPLOAD_MB * 1024 * 1024),
+  cors_origins: env.CORS_ORIGINS.split(',').map((origin) => origin.trim()).filter(Boolean),
+  cookie_secure: env.COOKIE_SECURE,
+  session_ttl_ms: env.SESSION_TTL_DAYS * 24 * 60 * 60 * 1000,
+  bcrypt_rounds: env.BCRYPT_ROUNDS,
+  password_reset_enabled: env.PASSWORD_RESET_ENABLED,
+  timezone: env.APP_TIMEZONE,
+  leave_buffer_s: env.LEAVE_BUFFER_MIN * 60,
+  speeds_mps: {
+    walk: kmh_to_mps(env.SPEED_WALK_KMH),
+    bike: kmh_to_mps(env.SPEED_BIKE_KMH),
+    drive: kmh_to_mps(env.SPEED_DRIVE_KMH),
+  },
+} as const;
