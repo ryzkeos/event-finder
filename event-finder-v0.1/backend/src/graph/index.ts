@@ -1,6 +1,13 @@
-export { init_graph, rebuild_graph, get_graph_snapshot, nearest_node } from './graph_state.js';
+export { init_graph, rebuild_graph, get_graph_snapshot, get_node, nearest_node } from './graph_state.js';
 export { add_node, update_node, remove_node, add_edge, update_edge, remove_edge } from './graph_edit.js';
-export { dijkstra, a_star, k_shortest_paths, reachable_within, multi_stop_order } from './routing.js';
+export {
+  dijkstra,
+  a_star,
+  k_shortest_paths,
+  reachable_within,
+  travel_time_map,
+  multi_stop_order,
+} from './routing.js';
 export type {
   MultiStopEvent,
   MultiStopStop,
