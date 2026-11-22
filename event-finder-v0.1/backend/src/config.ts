@@ -35,6 +35,7 @@ const env_schema = z.object({
   SPEED_BIKE_KMH: z.coerce.number().positive().default(15),
   SPEED_DRIVE_KMH: z.coerce.number().positive().default(40),
   LEAVE_BUFFER_MIN: z.coerce.number().int().min(0).max(240).default(10),
+  REMINDER_MODE: z.enum(['walk', 'bike', 'drive']).default('walk'),
 });
 
 const parsed = env_schema.safeParse(process.env);
@@ -63,6 +64,7 @@ export const config = {
   password_reset_enabled: env.PASSWORD_RESET_ENABLED,
   timezone: env.APP_TIMEZONE,
   leave_buffer_s: env.LEAVE_BUFFER_MIN * 60,
+  reminder_mode: env.REMINDER_MODE,
   speeds_mps: {
     walk: kmh_to_mps(env.SPEED_WALK_KMH),
     bike: kmh_to_mps(env.SPEED_BIKE_KMH),
