@@ -144,7 +144,11 @@ export function rebuild_graph(): GraphState {
   return state;
 }
 
-export function get_graph_snapshot(): { nodes: GraphNode[]; edges: GraphEdge[] } {
+export function get_node(node_id: number): GraphNode | undefined {
+  return get_state().nodes.get(node_id);
+}
+
+export function get_graph_snapshot():{ nodes: GraphNode[]; edges: GraphEdge[] } {
   const current = get_state();
   return { nodes: [...current.nodes.values()], edges: [...current.edges.values()] };
 }
