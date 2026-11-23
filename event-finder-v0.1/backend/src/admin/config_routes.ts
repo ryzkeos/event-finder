@@ -108,6 +108,13 @@ const category_patch_schema = z
 
 const name_taken = () => conflict('name_taken', 'a category with this name already exists');
 
+function ensure_name_free(name: string, own_id: number | null): void {
+  const clash = db
+    .prepare('SELECT 1 FROM category WHERE lower(name) = lower(?) AND id <> ?')
+    .get(name, own_id ?? -1);
+  if (clash) throw name_taken();
+}
+
 export const category_read_router = Router();
 category_read_router.use(require_auth);
 category_read_router.get('/', (_req, res) => {
@@ -131,6 +138,7 @@ admin_category_router.post('/', validate_body(category_create_schema), (req, res
   const body = req.body as z.infer<typeof category_create_schema>;
   try {
     const id = db.transaction(() => {
+      ensure_name_free(body.name, null);
       const result = db.prepare('INSERT INTO category (name, icon) VALUES (?, ?)').run(body.name, body.icon);
       const category_id = Number(result.lastInsertRowid);
       write_audit_log(db, { actor_id: req.user!.id, action: 'category.create', target_type: 'category', target_id: category_id });
@@ -153,6 +161,7 @@ admin_category_router.patch('/:id', validate_body(category_patch_schema), (req, 
         | undefined;
       if (!existing) throw not_found('category not found');
       const next = { ...existing, ...patch };
+      ensure_name_free(next.name, id);
       db.prepare('UPDATE category SET name = ?, icon = ? WHERE id = ?').run(next.name, next.icon, id);
       write_audit_log(db, { actor_id: req.user!.id, action: 'category.update', target_type: 'category', target_id: id });
       return next;
