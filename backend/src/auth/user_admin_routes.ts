@@ -5,11 +5,8 @@ import { write_audit_log } from '../utils/audit.js';
 import { parse_id, validate_body } from '../utils/validate.js';
 import type { AuthUser, Role } from './auth_types.js';
 import { role_schema } from './auth_schemas.js';
-import { require_admin } from './middleware.js';
 
 export const user_admin_router = Router();
-
-user_admin_router.use(require_admin);
 
 user_admin_router.get('/', (_req, res) => {
   const users = db.prepare('SELECT id, name, email, role FROM "user" ORDER BY id').all() as AuthUser[];
