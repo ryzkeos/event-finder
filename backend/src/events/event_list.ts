@@ -13,6 +13,7 @@ export interface EventListItem extends EventView {
 
 export interface EventPin {
   id: number;
+  node_id: number;
   title: string;
   lat: number;
   lng: number;
@@ -122,6 +123,7 @@ export function list_event_pins(query: EventListQuery, user_id: number, now: Dat
 
   const pins: EventPin[] = limited.map(({ row }) => ({
     id: row.id,
+    node_id: row.node_id,
     title: row.title,
     lat: row.lat,
     lng: row.lng,
