@@ -62,6 +62,7 @@ export interface EventListItem extends EventView {
 
 export interface EventPin {
   id: number;
+  node_id: number;
   title: string;
   lat: number;
   lng: number;
