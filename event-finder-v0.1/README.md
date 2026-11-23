@@ -8,7 +8,7 @@ event-finder is a local school project. It is an event finder where every route,
 
 Stack: react, typescript and vite on the frontend. node, express, typescript and a local sqlite file on the backend. Maps use leaflet and need internet for tiles, with a planned offline graph view as a fallback.
 
-Phase 1 covers project setup, the data model, the graph module and auth. Phase 2 adds the user api: events, routes, rsvp with waitlist, favorites, reviews, saved places, trips and in app notifications. The admin api and all screens come in later phases.
+Phase 1 covers project setup, the data model, the graph module and auth. Phase 2 adds the user api: events, routes, rsvp with waitlist, favorites, reviews, saved places, trips and in app notifications. Phase 3 adds the admin api: event management with image upload, graph editor, traffic rules, categories, review moderation, dashboard, csv export, audit log and graph check. All screens come in the next phase.
 
 ## Installation
 
@@ -65,7 +65,20 @@ Api (all routes except health, signup, login and logout need a login):
 - `GET /api/me/favorites`, `/api/me/rsvps`, `/api/me/history`, `POST /api/me/trip`
 - `GET`, `POST` `/api/me/places`, `PATCH`, `DELETE /api/me/places/:id`
 - `GET /api/me/notifications`, `POST /api/me/notifications/:id/read`, `POST /api/me/notifications/read_all`
-- `GET /api/graph`, `GET /api/graph/snap?lat=&lng=`
+- `GET /api/graph`, `GET /api/graph/snap?lat=&lng=`, `GET /api/categories`
+
+Admin api (admin role only, every write goes to the audit log):
+
+- `GET`, `POST /api/admin/events`, `GET`, `PATCH`, `DELETE /api/admin/events/:id` (soft delete), `POST /api/admin/events/:id/publish`, `/cancel`, `POST /api/admin/events/bulk` with `action` publish, cancel or delete
+- `POST /api/admin/uploads` (multipart field `image`, jpg, png, gif or webp, checked by file signature, size limit `MAX_UPLOAD_MB`), files are served from `/uploads/`
+- `GET /api/admin/graph/verify`, `POST /api/admin/graph/nodes`, `PATCH`, `DELETE /api/admin/graph/nodes/:id`, `POST /api/admin/graph/edges`, `PATCH`, `DELETE /api/admin/graph/edges/:id`
+- `GET`, `POST /api/admin/traffic_rules`, `PATCH`, `DELETE /api/admin/traffic_rules/:id`
+- `GET`, `POST /api/admin/categories`, `PATCH`, `DELETE /api/admin/categories/:id`
+- `GET /api/admin/reviews`, `PATCH /api/admin/reviews/:id` with `is_hidden`
+- `GET /api/admin/dashboard`, `GET /api/admin/audit_log`
+- `GET /api/admin/export/events.csv`, `/rsvps.csv`, `/reviews.csv`
+
+An event is free exactly when its price is 0. Admin edits to a published event notify everyone who has an rsvp or favorite, and raising capacity promotes the waitlist.
 
 Reminders (starting soon, leave by time) run every minute inside the server. The leave by reminder uses the user's home saved place (or their first saved place) and `REMINDER_MODE`.
 
@@ -81,3 +94,4 @@ Published: 2026-11-23
 
 - v0.1: project setup, data model, graph module, auth, seed script
 - v0.2: user api for events, routes, rsvp and waitlist, reviews, saved places, trips and notifications
+- v0.3: admin api for events, uploads, graph editor, traffic rules, categories, moderation, dashboard, export and audit log
