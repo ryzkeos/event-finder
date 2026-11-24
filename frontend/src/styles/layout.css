@@ -806,7 +806,7 @@
     right: calc(var(--sheet-width) + var(--space-3));
   }
 
-  .explore_has_details .surface_switch {
+  .explore_has_details .surface_tools {
     right: calc(var(--sheet-width) + var(--space-3));
   }
 }
@@ -1212,5 +1212,9 @@
 }
 
 .picker_map .surface_notice {
+  display: none;
+}
+
+.explore_has_details .graph_legend {
   display: none;
 }

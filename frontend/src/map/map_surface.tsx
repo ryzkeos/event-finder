@@ -1,6 +1,7 @@
-import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import type { EventPin, GraphData } from '../api/types';
 import { Button } from '../components/ui/button';
+import { SelectField } from '../components/ui/fields';
 import { Icon } from '../components/ui/icon';
 import { GraphCanvas, type GraphFocus, type GraphMarker, type GraphPin, type Inset } from './graph_canvas';
 const MapView = lazy(() => import('./map_view').then((module) => ({ default: module.MapView })));
@@ -71,7 +72,22 @@ export function MapSurface(props: MapSurfaceProps) {
   const route_edge_ids = useMemo(() => props.route?.edge_ids ?? [], [props.route]);
   const route_node_ids = useMemo(() => props.route?.node_ids ?? [], [props.route]);
   const alt_edges = useMemo(() => (props.alt_routes ?? []).map((route) => route.edge_ids), [props.alt_routes]);
-  const alt_nodes = useMemo(() => (props.alt_routes ?? []).map((route) => route.node_ids), [props.alt_routes]);
+
+  const regions = useMemo(() => [...new Set(props.graph.nodes.map((node) => node.region).filter((value): value is string => Boolean(value)))], [props.graph.nodes]);
+  const [area, set_area] = useState<{ name: string; key: string; done?: boolean } | null>(null);
+  const incoming_key = props.focus?.key;
+  useEffect(() => {
+    if (incoming_key !== undefined) set_area((current) => (current ? { ...current, done: true } : current));
+  }, [incoming_key]);
+  useEffect(() => {
+    if (regions.length > 1 && !props.focus) set_area((current) => current ?? { name: regions[0], key: `area:${regions[0]}:0` });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [regions.join('|')]);
+  const area_focus = useMemo<GraphFocus | null>(() => {
+    if (!area || area.done || area.name === '') return null;
+    return { key: area.key, node_ids: props.graph.nodes.filter((node) => node.region === area.name).map((node) => node.id) };
+  }, [area, props.graph.nodes]);
+  const focus = area_focus ?? props.focus;
 
   const on_failed = useCallback(() => set_tiles_failed(true), []);
   const show_graph = mode === 'graph' || tiles_failed;
@@ -91,7 +107,7 @@ export function MapSurface(props: MapSurfaceProps) {
           origin={props.origin}
           reach={props.reach}
           pin_marker={props.pin_marker}
-          focus={props.focus}
+          focus={focus}
           inset={props.inset}
           on_canvas_click={props.on_map_click}
         />
@@ -105,11 +121,11 @@ export function MapSurface(props: MapSurfaceProps) {
           pin_positions={pin_positions}
           selected_event_id={props.selected_event_id}
           on_pin_select={props.on_pin_select}
-          route_node_ids={route_node_ids}
-          alt_route_node_ids={alt_nodes}
+          route_edge_ids={route_edge_ids}
+          alt_route_edge_ids={alt_edges}
           origin={props.origin}
           pin_marker={props.pin_marker}
-          focus={props.focus}
+          focus={focus}
           inset={props.inset}
           overlay={props.overlay}
           on_canvas_click={props.on_map_click}
@@ -118,6 +134,17 @@ export function MapSurface(props: MapSurfaceProps) {
         </Suspense>
       )}
 
+      <div className="surface_tools">
+      {regions.length > 1 ? (
+        <SelectField label="Area" field_class="field_compact" value={area?.name ?? ''} onChange={(event) => set_area({ name: event.target.value, key: `area:${event.target.value}:${Date.now()}` })}>
+          <option value="">All areas</option>
+          {regions.map((name) => (
+            <option key={name} value={name}>
+              {name}
+            </option>
+          ))}
+        </SelectField>
+      ) : null}
       <div className="surface_switch segmented" role="group" aria-label="Map style">
         <button type="button" aria-pressed={!show_graph} onClick={() => { set_tiles_failed(false); set_map_key((value) => value + 1); choose('map'); }}>
           <Icon name="map" /> Map
@@ -125,6 +152,7 @@ export function MapSurface(props: MapSurfaceProps) {
         <button type="button" aria-pressed={show_graph} onClick={() => choose('graph')}>
           <Icon name="graph" /> Graph
         </button>
+      </div>
       </div>
 
       {tiles_failed ? (

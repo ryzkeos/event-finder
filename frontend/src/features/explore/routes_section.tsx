@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../api/client';
+import { use_graph } from '../../api/data';
 import type { EventView, Route, RoutesResponse, TravelMode } from '../../api/types';
 import { use_async } from '../../api/use_async';
 import { Button } from '../../components/ui/button';
@@ -20,6 +21,7 @@ const MODES: TravelMode[] = ['walk', 'bike', 'drive'];
 
 export function RoutesSection({ event, mode, on_mode, on_routes, on_pick_start }: Props) {
   const origin = use_origin();
+  const graph = use_graph();
   const params = origin.start_params();
   const closed = event.phase === 'ended' || event.phase === 'cancelled';
   const [selected, set_selected] = useState(0);
@@ -28,6 +30,11 @@ export function RoutesSection({ event, mode, on_mode, on_routes, on_pick_start }
   const state = use_async<RoutesResponse>((signal) => api.get<RoutesResponse>(`/events/${event.id}/routes`, { mode, ...params }, signal), [event.id, mode, key], Boolean(params) && !closed);
 
   useEffect(() => set_selected(0), [event.id, mode, key]);
+
+  const region_of = (node_id: number | undefined) => graph.data?.nodes.find((node) => node.id === node_id)?.region ?? null;
+  const start_region = region_of(origin.snapped?.node_id);
+  const event_region = region_of(event.node_id);
+  const other_area = start_region !== null && event_region !== null && start_region !== event_region;
 
   const routes = state.data?.routes ?? [];
   useEffect(() => {
@@ -68,7 +75,7 @@ export function RoutesSection({ event, mode, on_mode, on_routes, on_pick_start }
           <div>
             <strong>No route found</strong>
             <p>{state.data.message}</p>
-            <p className="muted">Try another travel mode or a different start.</p>
+            <p className="muted">{other_area ? `Your start is in ${start_region} and this event is in ${event_region}. The two areas are not connected by roads here. Pick a start in ${event_region}.` : 'Try another travel mode or a different start.'}</p>
           </div>
         </div>
       ) : (
