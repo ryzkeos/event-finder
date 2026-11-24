@@ -184,7 +184,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--color-text-muted);
-  background: var(--field-bg, var(--color-surface));
+  background: var(--field-bg, var(--color-bg));
   transform: translateY(-50%);
   transform-origin: left center;
   pointer-events: none;
