@@ -24,10 +24,10 @@ export function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
     event.preventDefault();
     if (busy) return;
     const next: Record<string, string> = {};
-    if (is_signup && name.trim().length < 2) next.name = 'Enter your name.';
-    if (!/^\S+@\S+\.\S+$/.test(email.trim())) next.email = 'Enter a valid email address.';
-    if (!password) next.password = 'Enter your password.';
-    else if (is_signup && password.length < 8) next.password = 'Use at least 8 characters.';
+    if (is_signup && name.trim().length < 2) next.name = 'Enter Your Name.';
+    if (!/^\S+@\S+\.\S+$/.test(email.trim())) next.email = 'Enter a Valid Email Address.';
+    if (!password) next.password = 'Enter Your Password.';
+    else if (is_signup && password.length < 8) next.password = 'Use at Least 8 Characters.';
     set_errors(next);
     set_form_error('');
     if (Object.keys(next).length > 0) return;
@@ -66,12 +66,12 @@ export function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
             <circle cx="330" cy="230" r="9" stroke="var(--line-3)" />
           </g>
         </svg>
-        <p className="auth_art_text">Events are stops on a map of your town. See which ones you can reach in time.</p>
+        <p className="auth_art_text">Events Are Stops on a Map of Your Town. See Which Ones You Can Reach in Time.</p>
       </aside>
 
       <main className="auth_panel">
         <form className="auth_form stack" onSubmit={submit} noValidate>
-          <h1>{is_signup ? 'Create your account' : 'Sign in'}</h1>
+          <h1>{is_signup ? 'Create Your Account' : 'Sign In to Event Horizon'}</h1>
           {form_error ? (
             <p className="form_error" role="alert">
               {form_error}
@@ -85,16 +85,16 @@ export function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
             value={password}
             onChange={(event) => set_password(event.target.value)}
             error={errors.password}
-            hint={is_signup ? 'At least 8 characters.' : undefined}
+            hint={is_signup ? 'At Least 8 Characters.' : undefined}
             autoComplete={is_signup ? 'new-password' : 'current-password'}
           />
           <Button type="submit" variant="primary" loading={busy}>
-            {is_signup ? 'Create account' : 'Sign in'}
+            {is_signup ? 'Create Account' : 'Sign In'}
           </Button>
           <p className="muted">
-            {is_signup ? 'Already have an account? ' : 'New here? '}
+            {is_signup ? 'Already Have an Account? ' : 'New Here? '}
             <Link to={is_signup ? '/login' : '/signup'} state={location.state}>
-              {is_signup ? 'Sign in' : 'Create an account'}
+              {is_signup ? 'Sign In' : 'Create an Account'}
             </Link>
           </p>
         </form>

@@ -1,10 +1,10 @@
-# event-finder
+# Event Horizon
 
 find events near you and plan the route, powered by a weighted road graph.
 
 ## About
 
-event-finder is a local school project. It is an event finder where every route, travel time and trip order comes from one graph module: places and junctions are nodes, road segments are weighted edges. The graph supports walk, bike and drive times, one way roads, closed roads and time of day traffic.
+Event Horizon is a local school project. It is an event finder where every route, travel time and trip order comes from one graph module: places and junctions are nodes, road segments are weighted edges. The graph supports walk, bike and drive times, one way roads, closed roads and time of day traffic.
 
 Stack: react, typescript and vite on the frontend. node, express, typescript and a local sqlite file on the backend. Maps use leaflet with marker clustering. If map tiles fail to load (for example offline), the app switches to a graph view drawn as nodes and edges on an svg canvas, so everything keeps working.
 
@@ -101,3 +101,4 @@ Published: 2026-11-23
 - v0.3: admin api for events, uploads, graph editor, traffic rules, categories, moderation, dashboard, export and audit log
 - v0.4: react frontend for users and admins, leaflet map with offline graph view fallback, light and dark themes
 - v0.5: real road data import from openstreetmap exports (see backend/osm_data), roads keep their curve, area picker
+- v0.6: renamed to Event Horizon, interface and sample data text follow one style: title case for one or two sentences or phrases, sentence case for three or more sentences
