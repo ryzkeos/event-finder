@@ -34,6 +34,7 @@ export interface MapSurfaceProps {
   pin_marker?: GraphMarker | null;
   focus?: GraphFocus | null;
   inset?: Inset;
+  overlay?: boolean;
   on_map_click?: (lat: number, lng: number) => void;
 }
 
@@ -110,6 +111,7 @@ export function MapSurface(props: MapSurfaceProps) {
           pin_marker={props.pin_marker}
           focus={props.focus}
           inset={props.inset}
+          overlay={props.overlay}
           on_canvas_click={props.on_map_click}
           on_tiles_failed={on_failed}
         />

@@ -25,6 +25,7 @@ interface MapViewProps {
   pin_marker?: GraphMarker | null;
   focus?: GraphFocus | null;
   inset?: Inset;
+  overlay?: boolean;
   on_canvas_click?: (lat: number, lng: number) => void;
   on_tiles_failed: () => void;
 }
@@ -53,6 +54,7 @@ export function MapView(props: MapViewProps) {
   const cluster_ref = useRef<L.MarkerClusterGroup | null>(null);
   const route_ref = useRef<L.LayerGroup | null>(null);
   const extras_ref = useRef<L.LayerGroup | null>(null);
+  const overlay_ref = useRef<L.LayerGroup | null>(null);
   const props_ref = useRef(props);
   props_ref.current = props;
 
@@ -90,6 +92,7 @@ export function MapView(props: MapViewProps) {
       iconCreateFunction: (cluster) => L.divIcon({ className: 'leaflet_pin_wrap', html: `<span class="leaflet_cluster">${cluster.getChildCount()}</span>`, iconSize: [38, 38] }),
     }).addTo(map);
     route_ref.current = L.layerGroup().addTo(map);
+    overlay_ref.current = L.layerGroup().addTo(map);
     extras_ref.current = L.layerGroup().addTo(map);
 
     map.on('click', (event: L.LeafletMouseEvent) => props_ref.current.on_canvas_click?.(event.latlng.lat, event.latlng.lng));
@@ -143,6 +146,23 @@ export function MapView(props: MapViewProps) {
       L.polyline(line, { color: '#7a8cff', weight: 6 }).addTo(layer);
     }
   }, [props.route_node_ids, props.alt_route_node_ids, props.graph.nodes]);
+
+  useEffect(() => {
+    const layer = overlay_ref.current;
+    if (!layer) return;
+    layer.clearLayers();
+    if (!props.overlay) return;
+    const by_id = new Map(props.graph.nodes.map((node) => [node.id, node]));
+    for (const edge of props.graph.edges) {
+      const a = by_id.get(edge.from_node_id);
+      const b = by_id.get(edge.to_node_id);
+      if (!a || !b) continue;
+      L.polyline([[a.lat, a.lng], [b.lat, b.lng]], { color: edge.is_blocked ? '#ff6b61' : '#9aa8ff', weight: 3, opacity: 0.7, dashArray: edge.is_blocked ? '2 6' : undefined, interactive: false }).addTo(layer);
+    }
+    for (const node of props.graph.nodes) {
+      L.circleMarker([node.lat, node.lng], { radius: node.type === 'junction' ? 3 : 5, color: '#9aa8ff', weight: 2, fillColor: '#060608', fillOpacity: 1, interactive: false }).addTo(layer);
+    }
+  }, [props.overlay, props.graph]);
 
   useEffect(() => {
     const layer = extras_ref.current;
