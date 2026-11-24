@@ -102,3 +102,4 @@ Published: 2026-11-23
 - v0.4: react frontend for users and admins, leaflet map with offline graph view fallback, light and dark themes
 - v0.5: real road data import from openstreetmap exports (see backend/osm_data), roads keep their curve, area picker
 - v0.6: renamed to Event Horizon, interface and sample data text follow one style: title case for one or two sentences or phrases, sentence case for three or more sentences
+- v0.7: events and venues are now set in valenzuela city: the importer reads real place names (schools, courts, parks, halls) from the export, and the sample events are contests and concerts
