@@ -6,17 +6,33 @@ when this folder has no json files, the seed script uses the made-up sample town
 
 ## how to export an area
 
-1. open https://overpass-turbo.eu and zoom the map to the area you want (about 2 km across is a good size).
-2. paste this query. the `{{bbox}}` part fills in the visible map area by itself.
+each export holds the roads and the named places (schools, universities, parks, courts, halls) around one landmark. the seed script puts the sample events on those real places.
+
+1. open https://overpass-turbo.eu
+2. paste one of the queries below, press run, then export and "download as raw OSM data".
+3. save the file here with the area name, for example `plv_area.json`.
+
+query for the area around Pamantasan ng Lungsod ng Valenzuela:
 
 ```
-[out:json][timeout:60];
-way["highway"~"^(motorway_link|trunk|trunk_link|primary|primary_link|secondary|secondary_link|tertiary|tertiary_link|unclassified|residential|living_street|road)$"]({{bbox}});
-(._;>;);
-out body;
+[out:json][timeout:90];
+nwr["name"="Pamantasan ng Lungsod ng Valenzuela"]->.anchor;
+(
+  way(around.anchor:1500)["highway"~"^(motorway_link|trunk|trunk_link|primary|primary_link|secondary|secondary_link|tertiary|tertiary_link|unclassified|residential|living_street|road)$"];
+  nwr(around.anchor:1500)["name"]["amenity"~"^(university|college|school|community_centre|theatre|events_venue|townhall|arts_centre)$"];
+  nwr(around.anchor:1500)["name"]["leisure"~"^(pitch|sports_centre|stadium|sports_hall|park)$"];
+);
+out center body;
+>;
+out skel qt;
 ```
 
-3. press run, then export, then "download as raw OSM data". save the file here, for example `school_area.json`.
+for the other areas, change only the first line after `[out:json]`:
+
+- people's park: `nwr["name"~"People.s Park"]->.anchor;` save as `peoples_park.json`
+- city hall area (more schools and courts): `nwr["name"~"Valenzuela City Hall"]->.anchor;` save as `city_hall_area.json`
+
+if a query returns nothing, search the place name in overpass turbo first and use the exact name you see there. you can also use any other landmark, and each file becomes its own area.
 
 ## load it
 
@@ -25,6 +41,7 @@ out body;
 
 ## what the importer does
 
+- named places become venues. each is placed on the nearest road junction (within 600 m) and events pick venues that match their type, so people's park gets the singing, game developing and basketball events.
 - roads become edges, intersections become nodes, and each edge keeps its curve so routes follow the street shape on the map.
 - one-way streets and roundabouts become one-way edges. footpaths, cycleways and steps are left out, so walking, biking and driving all use the same roads.
 - small disconnected pieces are dropped, and only the largest connected network in each file is kept.

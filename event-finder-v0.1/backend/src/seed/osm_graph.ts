@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Db } from '../db/connection.js';
-import { parse_overpass, spread_pick, type ImportedGraph, type OsmExport } from '../graph/osm_import.js';
+import { parse_overpass, parse_venues, spread_pick, type ImportedGraph, type OsmExport, type OsmVenue } from '../graph/osm_import.js';
 import { times_from_distance } from '../graph/index.js';
 
 export const OSM_DIR = path.resolve(import.meta.dirname, '../../osm_data');
@@ -9,6 +9,7 @@ export const OSM_DIR = path.resolve(import.meta.dirname, '../../osm_data');
 export interface OsmRegion {
   region: string;
   graph: ImportedGraph;
+  venues: (OsmVenue & { node_key: string })[];
 }
 
 export function region_name_from_file(file: string): string {
@@ -23,7 +24,7 @@ export function read_region(file: string, region?: string): OsmRegion {
   if (!Array.isArray(data.elements)) throw new Error(`${file} is not an overpass json export (missing "elements")`);
   const graph = parse_overpass(data);
   if (graph.nodes.length < 2 || graph.edges.length < 1) throw new Error(`${file} has no usable roads. check that the export includes highway ways and their nodes`);
-  return { region: region ?? region_name_from_file(file), graph };
+  return { region: region ?? region_name_from_file(file), graph, venues: parse_venues(data, graph) };
 }
 
 export function load_osm_regions(): OsmRegion[] {
@@ -68,4 +69,35 @@ export function pick_venues(regions: OsmRegion[], count: number): { region: OsmR
     if (!added) break;
   }
   return picked;
+}
+
+export interface VenueWish {
+  key: string;
+  kinds: string[];
+  match?: string;
+}
+
+export interface VenueAssignment {
+  region: OsmRegion;
+  node_key: string;
+  name: string;
+}
+
+export function assign_venues(regions: OsmRegion[], wishes: VenueWish[]): Map<string, VenueAssignment> | null {
+  const all = regions.flatMap((region) => region.venues.map((venue) => ({ region, ...venue })));
+  if (all.length === 0) return null;
+  const used = new Map<string, number>();
+  const result = new Map<string, VenueAssignment>();
+  for (const wish of wishes) {
+    const pattern = wish.match ? new RegExp(wish.match, 'i') : null;
+    const rank = (venue: (typeof all)[number]) => {
+      const kind_rank = wish.kinds.indexOf(venue.kind);
+      return (pattern && pattern.test(venue.name) ? 0 : 1000) + (kind_rank === -1 ? 100 : kind_rank) + (used.get(`${venue.region.region}:${venue.node_key}`) ?? 0) * 10;
+    };
+    const best = [...all].sort((a, b) => rank(a) - rank(b))[0];
+    const slot = `${best.region.region}:${best.node_key}`;
+    used.set(slot, (used.get(slot) ?? 0) + 1);
+    result.set(wish.key, { region: best.region, node_key: best.node_key, name: best.name });
+  }
+  return result;
 }

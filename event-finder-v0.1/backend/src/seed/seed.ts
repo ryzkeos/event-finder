@@ -15,7 +15,7 @@ import {
   type When,
 } from './sample_data.js';
 import { build_town_graph, NAMED_NODES } from './town_graph.js';
-import { insert_region, load_osm_regions, pick_venues } from './osm_graph.js';
+import { assign_venues, insert_region, load_osm_regions, pick_venues } from './osm_graph.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const HOUR_MS = 60 * 60 * 1000;
@@ -134,7 +134,27 @@ const run_seed = db.transaction(() => {
   const venue_nodes = new Map<string, VenueNode>();
   const osm_regions = load_osm_regions();
 
-  if (osm_regions.length > 0) {
+  const assigned = osm_regions.length > 0 ? assign_venues(osm_regions, SAMPLE_EVENTS.map((event) => ({ key: event.key, kinds: event.venue_kinds, match: event.venue_match }))) : null;
+
+  if (assigned) {
+    const names = new Map<string, Map<string, string>>();
+    for (const assignment of assigned.values()) {
+      const labels = names.get(assignment.region.region) ?? new Map<string, string>();
+      if (!labels.has(assignment.node_key)) labels.set(assignment.node_key, assignment.name);
+      names.set(assignment.region.region, labels);
+    }
+    const node_ids = new Map<string, number>();
+    for (const region of osm_regions) {
+      const labels = names.get(region.region) ?? new Map<string, string>();
+      const ids = insert_region(db, region, (key) => (labels.has(key) ? 'venue' : 'junction'), (key) => labels.get(key));
+      for (const [key, id] of ids) node_ids.set(`${region.region}:${key}`, id);
+    }
+    for (const [event_key, assignment] of assigned) {
+      const node = assignment.region.graph.nodes.find((item) => item.key === assignment.node_key)!;
+      const label = names.get(assignment.region.region)!.get(assignment.node_key)!;
+      venue_nodes.set(event_key, { id: node_ids.get(`${assignment.region.region}:${assignment.node_key}`)!, name: label, lat: node.lat, lng: node.lng, region: assignment.region.region });
+    }
+  } else if (osm_regions.length > 0) {
     const venue_keys = [...new Set(SAMPLE_EVENTS.map((event) => event.venue_key))];
     const picks = pick_venues(osm_regions, venue_keys.length);
     picks.forEach((pick, index) => {
@@ -193,7 +213,7 @@ const run_seed = db.transaction(() => {
   const event_ids = new Map<string, number>();
   const event_times = new Map<string, { start: number; end: number }>();
   for (const event of SAMPLE_EVENTS) {
-    const node = venue_nodes.get(event.venue_key)!;
+    const node = venue_nodes.get(assigned ? event.key : event.venue_key)!;
     const { start, end } = resolve_when(event.when);
     const event_id = insert_id(
       insert_event.run(
