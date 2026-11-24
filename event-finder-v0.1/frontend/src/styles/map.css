@@ -19,11 +19,23 @@
   font-family: var(--font-body);
 }
 
-.surface_switch {
+.surface_tools {
   position: absolute;
   top: var(--space-3);
   right: var(--space-3);
   z-index: var(--z-panel);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.surface_tools .field {
+  --field-bg: var(--color-surface);
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+}
+
+.surface_switch {
   background: var(--color-surface);
   box-shadow: var(--shadow-md);
 }

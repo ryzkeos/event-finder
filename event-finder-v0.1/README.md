@@ -33,6 +33,10 @@ cd ../frontend
 npm install
 ```
 
+## Real roads
+
+The seed graph is a made-up town by default. To match the map tiles, export real roads from OpenStreetMap and drop the files into `backend/osm_data/`. See `backend/osm_data/README.md` for the steps. Each file becomes an area you can switch between on the map.
+
 ## Usage
 
 Backend (port 4000):
@@ -96,3 +100,4 @@ Published: 2026-11-23
 - v0.2: user api for events, routes, rsvp and waitlist, reviews, saved places, trips and notifications
 - v0.3: admin api for events, uploads, graph editor, traffic rules, categories, moderation, dashboard, export and audit log
 - v0.4: react frontend for users and admins, leaflet map with offline graph view fallback, light and dark themes
+- v0.5: real road data import from openstreetmap exports (see backend/osm_data), roads keep their curve, area picker

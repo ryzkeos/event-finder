@@ -150,7 +150,7 @@ export function GraphCanvas(props: GraphCanvasProps) {
     const points = focus.node_ids.map((id) => node_xy.get(id)).filter((p): p is { x: number; y: number } => Boolean(p));
     if (points.length === 0) return;
     const next = fit_view(points, size.width, size.height, props.inset);
-    set_view({ ...next, mpp: Math.max(next.mpp * 1.15, 0.6) });
+    set_view({ ...next, mpp: Math.max(next.mpp * 1.15, 2.2) });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focus_key, size.width > 0]);
 
@@ -278,7 +278,9 @@ export function GraphCanvas(props: GraphCanvasProps) {
   const edge_points = (edge: GraphEdge) => {
     const a = node_xy.get(edge.from_node_id);
     const b = node_xy.get(edge.to_node_id);
-    return a && b ? { a, b } : null;
+    if (!a || !b) return null;
+    const shape = edge.geometry && edge.geometry.length >= 2 ? edge.geometry.map(([lat, lng]) => to_xy(lat, lng)) : [a, b];
+    return { a, b, line: shape.map((point) => `${point.x},${point.y}`).join(' ') };
   };
 
   const arrow = (a: { x: number; y: number }, b: { x: number; y: number }, size_px: number, key: string, color: string) => {
@@ -294,7 +296,7 @@ export function GraphCanvas(props: GraphCanvasProps) {
       .map((id) => edge_by_id.get(id))
       .filter((edge): edge is GraphEdge => Boolean(edge))
       .map((edge) => edge_points(edge))
-      .filter(Boolean) as { a: { x: number; y: number }; b: { x: number; y: number } }[];
+      .filter(Boolean) as NonNullable<ReturnType<typeof edge_points>>[];
 
   const station_label = (node: GraphNode) => node.type !== 'junction' && mpp < 1.6;
 
@@ -345,11 +347,7 @@ export function GraphCanvas(props: GraphCanvasProps) {
             const stroke = edge.is_blocked ? 'var(--color-graph-blocked)' : selected ? 'var(--color-primary)' : 'var(--color-graph-edge)';
             return (
               <g key={edge.id}>
-                <line
-                  x1={points.a.x}
-                  y1={points.a.y}
-                  x2={points.b.x}
-                  y2={points.b.y}
+                <polyline fill="none" strokeLinejoin="round" points={points.line}
                   stroke={stroke}
                   strokeWidth={selected ? 4 : in_reach ? 3 : 2.2}
                   strokeDasharray={edge.is_blocked ? '2 6' : undefined}
@@ -365,12 +363,8 @@ export function GraphCanvas(props: GraphCanvasProps) {
                   </g>
                 ) : null}
                 {edit ? (
-                  <line
-                    data-hit=""
-                    x1={points.a.x}
-                    y1={points.a.y}
-                    x2={points.b.x}
-                    y2={points.b.y}
+                  <polyline
+                    data-hit="" fill="none" points={points.line}
                     stroke="transparent"
                     strokeWidth={16}
                     vectorEffect="non-scaling-stroke"
@@ -386,7 +380,7 @@ export function GraphCanvas(props: GraphCanvasProps) {
         {alt_route_edge_ids.map((ids, index) => (
           <g key={`alt_${index}`}>
             {route_path(ids).map((segment, i) => (
-              <line key={i} x1={segment.a.x} y1={segment.a.y} x2={segment.b.x} y2={segment.b.y} stroke="var(--color-graph-route)" strokeWidth={4} strokeLinecap="round" strokeDasharray="1 7" opacity={0.55} vectorEffect="non-scaling-stroke" />
+              <polyline key={i} fill="none" points={segment.line} stroke="var(--color-graph-route)" strokeWidth={4} strokeLinecap="round" strokeDasharray="1 7" opacity={0.55} vectorEffect="non-scaling-stroke" />
             ))}
           </g>
         ))}
@@ -394,13 +388,13 @@ export function GraphCanvas(props: GraphCanvasProps) {
         {route_edge_ids.length > 0 ? (
           <g className="graph_route">
             {route_path(route_edge_ids).map((segment, i) => (
-              <line key={`case_${i}`} x1={segment.a.x} y1={segment.a.y} x2={segment.b.x} y2={segment.b.y} stroke="var(--color-graph-bg)" strokeWidth={11} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+              <polyline key={`case_${i}`} fill="none" strokeLinejoin="round" points={segment.line} stroke="var(--color-graph-bg)" strokeWidth={11} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
             ))}
             {route_path(route_edge_ids).map((segment, i) => (
-              <line key={`line_${i}`} x1={segment.a.x} y1={segment.a.y} x2={segment.b.x} y2={segment.b.y} stroke="var(--color-graph-route)" strokeWidth={6} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+              <polyline key={`line_${i}`} fill="none" strokeLinejoin="round" points={segment.line} stroke="var(--color-graph-route)" strokeWidth={6} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
             ))}
             {route_path(route_edge_ids).map((segment, i) => (
-              <line key={`flow_${i}`} className="graph_flow" x1={segment.a.x} y1={segment.a.y} x2={segment.b.x} y2={segment.b.y} stroke="var(--color-graph-bg)" strokeWidth={1.6} strokeLinecap="round" strokeDasharray="1 9" vectorEffect="non-scaling-stroke" opacity={0.85} />
+              <polyline key={`flow_${i}`} className="graph_flow" fill="none" strokeLinejoin="round" points={segment.line} stroke="var(--color-graph-bg)" strokeWidth={1.6} strokeLinecap="round" strokeDasharray="1 9" vectorEffect="non-scaling-stroke" opacity={0.85} />
             ))}
           </g>
         ) : null}

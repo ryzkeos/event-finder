@@ -19,8 +19,8 @@ interface MapViewProps {
   pin_positions: Map<number, { lat: number; lng: number }>;
   selected_event_id?: number | null;
   on_pin_select?: (event_id: number) => void;
-  route_node_ids?: number[];
-  alt_route_node_ids?: number[][];
+  route_edge_ids?: number[];
+  alt_route_edge_ids?: number[][];
   origin?: GraphMarker | null;
   pin_marker?: GraphMarker | null;
   focus?: GraphFocus | null;
@@ -132,20 +132,23 @@ export function MapView(props: MapViewProps) {
     const layer = route_ref.current;
     if (!layer) return;
     layer.clearLayers();
-    const coords = (ids: number[]) =>
-      ids
-        .map((id) => props.graph.nodes.find((node) => node.id === id))
-        .filter((node): node is NonNullable<typeof node> => Boolean(node))
-        .map((node) => [node.lat, node.lng] as L.LatLngTuple);
-    for (const ids of props.alt_route_node_ids ?? []) {
-      L.polyline(coords(ids), { color: '#7a8cff', weight: 4, opacity: 0.55, dashArray: '2 8' }).addTo(layer);
+    const edges = new Map(props.graph.edges.map((edge) => [edge.id, edge]));
+    const nodes = new Map(props.graph.nodes.map((node) => [node.id, node]));
+    const shape = (edge_id: number): L.LatLngTuple[] => {
+      const edge = edges.get(edge_id);
+      if (!edge) return [];
+      if (edge.geometry && edge.geometry.length >= 2) return edge.geometry as L.LatLngTuple[];
+      const a = nodes.get(edge.from_node_id);
+      const b = nodes.get(edge.to_node_id);
+      return a && b ? [[a.lat, a.lng], [b.lat, b.lng]] : [];
+    };
+    for (const ids of props.alt_route_edge_ids ?? []) {
+      for (const id of ids) L.polyline(shape(id), { color: '#7a8cff', weight: 4, opacity: 0.55, dashArray: '2 8' }).addTo(layer);
     }
-    if (props.route_node_ids && props.route_node_ids.length > 1) {
-      const line = coords(props.route_node_ids);
-      L.polyline(line, { color: '#0b0b10', weight: 10, opacity: 0.8 }).addTo(layer);
-      L.polyline(line, { color: '#7a8cff', weight: 6 }).addTo(layer);
-    }
-  }, [props.route_node_ids, props.alt_route_node_ids, props.graph.nodes]);
+    const main = props.route_edge_ids ?? [];
+    for (const id of main) L.polyline(shape(id), { color: '#0b0b10', weight: 10, opacity: 0.8, lineCap: 'round' }).addTo(layer);
+    for (const id of main) L.polyline(shape(id), { color: '#7a8cff', weight: 6, lineCap: 'round' }).addTo(layer);
+  }, [props.route_edge_ids, props.alt_route_edge_ids, props.graph]);
 
   useEffect(() => {
     const layer = overlay_ref.current;
@@ -157,7 +160,7 @@ export function MapView(props: MapViewProps) {
       const a = by_id.get(edge.from_node_id);
       const b = by_id.get(edge.to_node_id);
       if (!a || !b) continue;
-      L.polyline([[a.lat, a.lng], [b.lat, b.lng]], { color: edge.is_blocked ? '#ff6b61' : '#9aa8ff', weight: 3, opacity: 0.7, dashArray: edge.is_blocked ? '2 6' : undefined, interactive: false }).addTo(layer);
+      L.polyline(edge.geometry && edge.geometry.length >= 2 ? (edge.geometry as L.LatLngTuple[]) : [[a.lat, a.lng], [b.lat, b.lng]], { color: edge.is_blocked ? '#ff6b61' : '#9aa8ff', weight: 3, opacity: 0.7, dashArray: edge.is_blocked ? '2 6' : undefined, interactive: false }).addTo(layer);
     }
     for (const node of props.graph.nodes) {
       L.circleMarker([node.lat, node.lng], { radius: node.type === 'junction' ? 3 : 5, color: '#9aa8ff', weight: 2, fillColor: '#060608', fillOpacity: 1, interactive: false }).addTo(layer);
