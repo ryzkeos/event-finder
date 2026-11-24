@@ -26,7 +26,8 @@ CREATE TABLE IF NOT EXISTS node (
   name TEXT NOT NULL,
   lat REAL NOT NULL,
   lng REAL NOT NULL,
-  type TEXT NOT NULL CHECK (type IN ('junction', 'place', 'venue'))
+  type TEXT NOT NULL CHECK (type IN ('junction', 'place', 'venue')),
+  region TEXT
 );
 
 CREATE TABLE IF NOT EXISTS edge (
@@ -39,7 +40,8 @@ CREATE TABLE IF NOT EXISTS edge (
   drive_time_s REAL,
   is_one_way INTEGER NOT NULL DEFAULT 0 CHECK (is_one_way IN (0, 1)),
   is_blocked INTEGER NOT NULL DEFAULT 0 CHECK (is_blocked IN (0, 1)),
-  road_name TEXT
+  road_name TEXT,
+  geometry TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_edge_from ON edge(from_node_id);
 CREATE INDEX IF NOT EXISTS idx_edge_to ON edge(to_node_id);
@@ -164,6 +166,13 @@ CREATE TABLE IF NOT EXISTS password_reset (
 );
 `;
 
+function add_column_if_missing(database: Db, table: string, column: string, definition: string): void {
+  const columns = database.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[];
+  if (!columns.some((item) => item.name === column)) database.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+}
+
 export function apply_schema(database: Db): void {
   database.exec(SCHEMA_SQL);
+  add_column_if_missing(database, 'node', 'region', 'TEXT');
+  add_column_if_missing(database, 'edge', 'geometry', 'TEXT');
 }
