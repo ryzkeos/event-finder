@@ -35,7 +35,7 @@ const COLUMN_ROADS = [
   'Spruce Street',
 ];
 
-const NAMED_NODES: Record<string, { name: string; type: NodeType }> = {
+export const NAMED_NODES: Record<string, { name: string; type: NodeType }> = {
   A1: { name: 'North Gate', type: 'place' },
   B2: { name: 'Town Plaza', type: 'venue' },
   D2: { name: 'Civic Center', type: 'venue' },

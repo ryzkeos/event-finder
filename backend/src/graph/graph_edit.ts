@@ -15,9 +15,10 @@ import { haversine_m, round_distance, times_from_distance } from './weights.js';
 
 export function add_node(input: NodeInput): GraphNode {
   const data = node_input_schema.parse(input);
+  const region = nearest_node(data.lat, data.lng)?.node.region ?? null;
   const result = get_db()
-    .prepare('INSERT INTO node (name, lat, lng, type) VALUES (?, ?, ?, ?)')
-    .run(data.name, data.lat, data.lng, data.type);
+    .prepare('INSERT INTO node (name, lat, lng, type, region) VALUES (?, ?, ?, ?, ?)')
+    .run(data.name, data.lat, data.lng, data.type, region);
   rebuild_graph();
   return get_state().nodes.get(Number(result.lastInsertRowid))!;
 }
@@ -28,9 +29,13 @@ export function update_node(node_id: number, patch: NodePatch): GraphNode {
   if (!existing) throw not_found('node not found');
 
   const next = { ...existing, ...data };
-  get_db()
-    .prepare('UPDATE node SET name = ?, lat = ?, lng = ?, type = ? WHERE id = ?')
-    .run(next.name, next.lat, next.lng, next.type, node_id);
+  const database = get_db();
+  database.transaction(() => {
+    database.prepare('UPDATE node SET name = ?, lat = ?, lng = ?, type = ? WHERE id = ?').run(next.name, next.lat, next.lng, next.type, node_id);
+    if (next.lat !== existing.lat || next.lng !== existing.lng) {
+      database.prepare('UPDATE edge SET geometry = NULL WHERE from_node_id = ? OR to_node_id = ?').run(node_id, node_id);
+    }
+  })();
   rebuild_graph();
   return get_state().nodes.get(node_id)!;
 }
