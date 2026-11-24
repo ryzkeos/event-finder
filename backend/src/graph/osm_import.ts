@@ -211,3 +211,61 @@ export function spread_pick<T extends { lat: number; lng: number }>(items: T[], 
   }
   return picked;
 }
+
+export type VenueKind = 'university' | 'school' | 'court' | 'park' | 'hall' | 'arena';
+
+export interface OsmVenue {
+  name: string;
+  kind: VenueKind;
+  lat: number;
+  lng: number;
+}
+
+interface OsmPoi {
+  type: string;
+  lat?: number;
+  lon?: number;
+  center?: { lat: number; lon: number };
+  tags?: Record<string, string>;
+}
+
+export function venue_kind(tags: Record<string, string>): VenueKind | null {
+  const amenity = tags.amenity;
+  const leisure = tags.leisure;
+  if (amenity === 'university' || amenity === 'college') return 'university';
+  if (amenity === 'school') return 'school';
+  if (amenity === 'community_centre' || amenity === 'theatre' || amenity === 'events_venue' || amenity === 'townhall' || amenity === 'arts_centre') return 'hall';
+  if (leisure === 'park') return 'park';
+  if (leisure === 'stadium' || leisure === 'sports_hall' || leisure === 'sports_centre') return 'arena';
+  if (leisure === 'pitch') return 'court';
+  return null;
+}
+
+export function parse_venues(data: OsmExport, graph: ImportedGraph, max_snap_m = 600): (OsmVenue & { node_key: string })[] {
+  const found: (OsmVenue & { node_key: string })[] = [];
+  const seen = new Set<string>();
+  for (const element of data.elements as OsmPoi[]) {
+    const tags = element.tags;
+    if (!tags?.name || tags.highway) continue;
+    const kind = venue_kind(tags);
+    if (!kind) continue;
+    const lat = element.center?.lat ?? element.lat;
+    const lng = element.center?.lon ?? element.lon;
+    if (lat === undefined || lng === undefined) continue;
+    const id = `${kind}:${tags.name.toLowerCase()}`;
+    if (seen.has(id)) continue;
+    let best: ImportedNode | null = null;
+    let best_distance = Number.POSITIVE_INFINITY;
+    for (const node of graph.nodes) {
+      const distance = haversine_m(lat, lng, node.lat, node.lng);
+      if (distance < best_distance) {
+        best_distance = distance;
+        best = node;
+      }
+    }
+    if (!best || best_distance > max_snap_m) continue;
+    seen.add(id);
+    found.push({ name: tags.name, kind, lat, lng, node_key: best.key });
+  }
+  return found;
+}
