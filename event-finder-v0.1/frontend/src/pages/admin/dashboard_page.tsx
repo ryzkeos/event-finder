@@ -19,7 +19,7 @@ function Stat({ label, value, note }: { label: string; value: number | string; n
 export function DashboardPage() {
   const state = use_async<Dashboard>((signal) => api.get<Dashboard>('/admin/dashboard', undefined, signal), []);
   if (state.loading && !state.data) return <SkeletonRows count={4} height="5rem" />;
-  if (state.error || !state.data) return <ErrorState error={state.error} on_retry={state.reload} title="Could not load the dashboard" />;
+  if (state.error || !state.data) return <ErrorState error={state.error} on_retry={state.reload} title="Could Not Load the Dashboard" />;
   const data = state.data;
   const max_category = Math.max(1, ...data.per_category.map((item) => item.event_count));
 
@@ -28,20 +28,20 @@ export function DashboardPage() {
       <div className="page_head">
         <h1>Dashboard</h1>
         <Link to="/admin/events/new" className="btn btn_primary">
-          New event
+          New Event
         </Link>
       </div>
       <div className="stat_grid">
-        <Stat label="Events" value={data.events.total} note={`${data.events.draft} ${data.events.draft === 1 ? 'draft' : 'drafts'}`} />
+        <Stat label="Events" value={data.events.total} note={`${data.events.draft} ${data.events.draft === 1 ? 'Draft' : 'Drafts'}`} />
         <Stat label="Upcoming" value={data.events.upcoming} />
-        <Stat label="Happening now" value={data.events.ongoing} />
+        <Stat label="Happening Now" value={data.events.ongoing} />
         <Stat label="Ended" value={data.events.ended} />
-        <Stat label="Users" value={data.users.total} note={`${data.users.admins} ${data.users.admins === 1 ? 'admin' : 'admins'}`} />
+        <Stat label="Users" value={data.users.total} note={`${data.users.admins} ${data.users.admins === 1 ? 'Admin' : 'Admins'}`} />
         <Stat label="Reviews" value={data.reviews.total} note={`${data.reviews.hidden} hidden`} />
       </div>
 
-      <section className="stack" aria-label="Events per category">
-        <h2>Events per category</h2>
+      <section className="stack" aria-label="Events per Category">
+        <h2>Events per Category</h2>
         <ul className="bar_list">
           {data.per_category.map((item) => (
             <li key={item.category_id}>
@@ -56,9 +56,9 @@ export function DashboardPage() {
       </section>
 
       <section className="stack" aria-label="Attendance">
-        <h2>Attendance and ratings</h2>
+        <h2>Attendance and Ratings</h2>
         {data.per_event.length === 0 ? (
-          <p className="muted">No published events yet.</p>
+          <p className="muted">No Published Events Yet.</p>
         ) : (
           <div className="table_wrap">
             <table className="table">

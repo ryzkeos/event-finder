@@ -16,7 +16,7 @@ const MODES: TravelMode[] = ['walk', 'bike', 'drive'];
 
 function warning_text(warning: MultiStopWarning, titles: Map<number, string>): string {
   const title = (id: number) => titles.get(id) ?? `event ${id}`;
-  if (warning.type === 'late_arrival') return `You would arrive at ${title(warning.event_id)} ${format_duration(warning.late_by_s)} after it starts (${format_time(warning.arrival_at)}).`;
+  if (warning.type === 'late_arrival') return `You Would Arrive at ${title(warning.event_id)} ${format_duration(warning.late_by_s)} After It Starts (${format_time(warning.arrival_at)}).`;
   if (warning.type === 'overlap') return `${title(warning.event_ids[0])} and ${title(warning.event_ids[1])} overlap in time.`;
   return `${title(warning.event_id)} cannot be reached from your start or the previous stop.`;
 }
@@ -38,8 +38,8 @@ export function TripPage() {
   return (
     <div className="page">
       <div className="page_head">
-        <h1>Trip planner</h1>
-        <div className="segmented" role="group" aria-label="Travel mode">
+        <h1>Trip Planner</h1>
+        <div className="segmented" role="group" aria-label="Travel Mode">
           {MODES.map((item) => (
             <button key={item} type="button" aria-pressed={mode === item} onClick={() => set_mode(item)}>
               <Icon name={item === 'drive' ? 'car' : item} /> {MODE_LABEL[item]}
@@ -48,24 +48,24 @@ export function TripPage() {
         </div>
         {trip.ids.length > 0 ? (
           <Button variant="quiet" onClick={trip.clear}>
-            Clear trip
+            Clear Trip
           </Button>
         ) : null}
       </div>
 
       {trip.ids.length === 0 ? (
-        <EmptyState icon="route" title="Your trip is empty" body="Open an event and tap Add to trip. We will find a good order to visit them in." action={<Link to="/" className="btn btn_primary">Explore events</Link>} />
+        <EmptyState icon="route" title="Your Trip Is Empty" body="Open an Event and Tap Add to Trip. We Will Find a Good Order to Visit Them In." action={<Link to="/" className="btn btn_primary">Explore Events</Link>} />
       ) : !start ? (
-        <EmptyState icon="locate" title="Set a start first" body="Trips begin from your start point. Set it on the Explore page or pick a saved place." action={<Link to="/places" className="btn">Saved places</Link>} />
+        <EmptyState icon="locate" title="Set a Start First" body="Trips Begin From Your Start Point. Set It on the Explore Page or Pick a Saved Place." action={<Link to="/places" className="btn">Saved Places</Link>} />
       ) : state.loading && !state.data ? (
         <SkeletonRows count={4} height="4rem" />
       ) : state.error ? (
-        <ErrorState error={state.error} on_retry={state.reload} title="Could not plan this trip" />
+        <ErrorState error={state.error} on_retry={state.reload} title="Could Not Plan This Trip" />
       ) : result ? (
         <div className="trip_layout">
           <div className="stack">
             <p className="muted">
-              {result.order.length} stops, {format_duration(result.total_time_s)} of travel, {format_distance(result.total_distance_m)}.
+              {result.order.length} Stops, {format_duration(result.total_time_s)} of Travel, {format_distance(result.total_distance_m)}.
             </p>
             {result.warnings.length > 0 ? (
               <ul className="warning_list" aria-label="Warnings">
@@ -87,16 +87,16 @@ export function TripPage() {
                       <span className="alert_body">
                         <strong>{event?.title}</strong>
                         <span className="muted">
-                          {event?.venue_name}. Travel {format_duration(stop.travel_time_s)}, arrive {format_time(stop.arrival_at)}, starts {format_time(stop.start_at)}
+                          {event?.venue_name}. Travel {format_duration(stop.travel_time_s)}, Arrive {format_time(stop.arrival_at)}, Starts {format_time(stop.start_at)}
                         </span>
                       </span>
                     </button>
-                    <IconButton icon="close" label={`Remove ${event?.title ?? 'stop'} from trip`} onClick={() => trip.remove(stop.event_id)} />
+                    <IconButton icon="close" label={`Remove ${event?.title ?? 'stop'} From Trip`} onClick={() => trip.remove(stop.event_id)} />
                   </li>
                 );
               })}
             </ol>
-            {result.unreachable_event_ids.length > 0 ? <p className="muted">Unreachable stops are left out of the order above.</p> : null}
+            {result.unreachable_event_ids.length > 0 ? <p className="muted">Unreachable Stops Are Left out of the Order Above.</p> : null}
           </div>
           <div className="trip_map">
             {graph.data ? (

@@ -511,9 +511,9 @@ export function GraphCanvas(props: GraphCanvasProps) {
       </svg>
 
       <div className="graph_controls">
-        <IconButton icon="plus" label="Zoom in" onClick={() => zoom_at(0.75, size.width / 2, size.height / 2)} />
-        <IconButton icon="minus" label="Zoom out" onClick={() => zoom_at(1.33, size.width / 2, size.height / 2)} />
-        <IconButton icon="locate" label="Fit graph to screen" onClick={fit_all} />
+        <IconButton icon="plus" label="Zoom In" onClick={() => zoom_at(0.75, size.width / 2, size.height / 2)} />
+        <IconButton icon="minus" label="Zoom Out" onClick={() => zoom_at(1.33, size.width / 2, size.height / 2)} />
+        <IconButton icon="locate" label="Fit Graph to Screen" onClick={fit_all} />
       </div>
 
       {show_legend ? (
@@ -525,7 +525,7 @@ export function GraphCanvas(props: GraphCanvasProps) {
             <span className="legend_swatch legend_pin" /> Event
           </li>
           <li>
-            <span className="legend_swatch legend_oneway" /> One way
+            <span className="legend_swatch legend_oneway" /> One Way
           </li>
           <li>
             <span className="legend_swatch legend_closed" /> Closed

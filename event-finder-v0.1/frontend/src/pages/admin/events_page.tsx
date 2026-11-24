@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { style_text } from '../../lib/text_style';
 import { Link } from 'react-router-dom';
 import { api, download_csv, error_message } from '../../api/client';
 import type { BulkResult, EventView, Paged } from '../../api/types';
@@ -57,8 +58,8 @@ export function EventsPage() {
     if (selected.length === 0) return;
     const ok = await confirm({
       title: `${action === 'publish' ? 'Publish' : action === 'cancel' ? 'Cancel' : 'Delete'} ${selected.length} event${selected.length === 1 ? '' : 's'}?`,
-      body: action === 'cancel' ? 'People who joined or saved these events will be notified.' : action === 'delete' ? 'Deleted events disappear from the app.' : 'Published events become visible to everyone.',
-      confirm_label: action === 'publish' ? 'Publish' : action === 'cancel' ? 'Cancel events' : 'Delete events',
+      body: action === 'cancel' ? 'People Who Joined or Saved These Events Will Be Notified.' : action === 'delete' ? 'Deleted Events Disappear From the App.' : 'Published Events Become Visible to Everyone.',
+      confirm_label: action === 'publish' ? 'Publish' : action === 'cancel' ? 'Cancel Events' : 'Delete Events',
       danger: action !== 'publish',
     });
     if (!ok) return;
@@ -67,8 +68,8 @@ export function EventsPage() {
       const result = await api.post<BulkResult>('/admin/events/bulk', { action, ids: selected });
       if (result.failed > 0) {
         const first = result.results.find((item) => !item.ok);
-        toast.error(`${result.succeeded} done, ${result.failed} failed. ${first?.error?.message ?? ''}`);
-      } else toast.success(`${result.succeeded} event${result.succeeded === 1 ? '' : 's'} updated.`);
+        toast.error(style_text(`${result.succeeded} done, ${result.failed} failed. ${first?.error?.message ?? ''}`));
+      } else toast.success(`${result.succeeded} ${result.succeeded === 1 ? 'Event' : 'Events'} Updated`);
       set_selected([]);
       state.reload();
     } catch (caught) {
@@ -103,14 +104,14 @@ export function EventsPage() {
           Export CSV
         </Button>
         <Link to="/admin/events/new" className="btn btn_primary">
-          New event
+          New Event
         </Link>
       </div>
 
       <div className="filter_bar">
         <div className="field">
           <input id="admin_q" type="search" placeholder=" " value={q} onChange={(event) => { set_q(event.target.value); set_page(1); }} />
-          <label htmlFor="admin_q">Search events</label>
+          <label htmlFor="admin_q">Search Events</label>
         </div>
         <SelectField label="Status" value={status} onChange={filter(set_status)}>
           <option value="">All</option>
@@ -121,7 +122,7 @@ export function EventsPage() {
         <SelectField label="Timing" value={phase} onChange={filter(set_phase)}>
           <option value="">All</option>
           <option value="upcoming">Upcoming</option>
-          <option value="ongoing">Happening now</option>
+          <option value="ongoing">Happening Now</option>
           <option value="ended">Ended</option>
         </SelectField>
         <SelectField label="Category" value={category} onChange={filter(set_category)}>
@@ -135,8 +136,8 @@ export function EventsPage() {
       </div>
 
       {selected.length > 0 ? (
-        <div className="bulk_bar" role="region" aria-label="Bulk actions">
-          <strong>{selected.length} selected</strong>
+        <div className="bulk_bar" role="region" aria-label="Bulk Actions">
+          <strong>{selected.length} Selected</strong>
           <Button small loading={busy} onClick={() => bulk('publish')}>
             Publish
           </Button>
@@ -155,9 +156,9 @@ export function EventsPage() {
       {state.loading && !state.data ? (
         <SkeletonRows count={6} height="3rem" />
       ) : state.error ? (
-        <ErrorState error={state.error} on_retry={state.reload} title="Could not load events" />
+        <ErrorState error={state.error} on_retry={state.reload} title="Could Not Load Events" />
       ) : items.length === 0 ? (
-        <EmptyState icon="calendar" title="No events found" body="Change the filters or create a new event." action={<Link to="/admin/events/new" className="btn btn_primary">New event</Link>} />
+        <EmptyState icon="calendar" title="No Events Found" body="Change the Filters or Create a New Event." action={<Link to="/admin/events/new" className="btn btn_primary">New Event</Link>} />
       ) : (
         <>
           <div className="table_wrap" aria-busy={state.loading}>
@@ -166,7 +167,7 @@ export function EventsPage() {
                 <tr>
                   <th>
                     <CheckBox
-                      label={<span className="sr_only">Select all events on this page</span>}
+                      label={<span className="sr_only">Select All Events on This Page</span>}
                       checked={all_selected}
                       onChange={() => set_selected(all_selected ? selected.filter((id) => !items.some((item) => item.id === id)) : [...new Set([...selected, ...items.map((item) => item.id)])])}
                     />

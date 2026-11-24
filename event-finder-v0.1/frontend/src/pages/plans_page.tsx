@@ -53,13 +53,13 @@ export function PlansPage() {
   const post = async () => {
     if (!reviewing) return;
     if (rating < 1) {
-      toast.error('Choose a star rating first.');
+      toast.error('Choose a Star Rating First.');
       return;
     }
     set_posting(true);
     try {
       await api.post(`/events/${reviewing.id}/reviews`, { rating, comment });
-      toast.success('Review posted.');
+      toast.success('Review Posted.');
       set_reviewing(null);
       set_rating(0);
       set_comment('');
@@ -76,7 +76,7 @@ export function PlansPage() {
   return (
     <div className="page page_narrow_ish">
       <div className="page_head">
-        <h1>My plans</h1>
+        <h1>My Plans</h1>
       </div>
       <div className="tabs" role="tablist" aria-label="Plans">
         {TABS.map((item) => (
@@ -94,11 +94,11 @@ export function PlansPage() {
         ) : items.length === 0 ? (
           <EmptyState
             icon={tab === 'saved' ? 'heart' : 'calendar'}
-            title={tab === 'going' ? 'You have not joined any events' : tab === 'saved' ? 'No saved events' : 'No past events yet'}
-            body={tab === 'history' ? 'Events you attended show up here, and you can review them.' : 'Find something on the map and tap Join or Save.'}
+            title={tab === 'going' ? 'You Have Not Joined Any Events' : tab === 'saved' ? 'No Saved Events' : 'No Past Events Yet'}
+            body={tab === 'history' ? 'Events You Attended Show Up Here, and You Can Review Them.' : 'Find Something on the Map and Tap Join or Save.'}
             action={
               <Link to="/" className="btn btn_primary">
-                Explore events
+                Explore Events
               </Link>
             }
           />
@@ -114,7 +114,7 @@ export function PlansPage() {
                     tab === 'history' ? (
                       history.my_review ? (
                         <span className="plan_side">
-                          <Stars value={history.my_review.rating} label={`You rated ${history.my_review.rating} of 5`} />
+                          <Stars value={history.my_review.rating} label={`You Rated ${history.my_review.rating} of 5`} />
                           {history.my_review.is_hidden ? <span className="muted">Hidden</span> : null}
                         </span>
                       ) : history.can_review ? (
@@ -139,14 +139,14 @@ export function PlansPage() {
           <>
             <Button onClick={() => set_reviewing(null)}>Cancel</Button>
             <Button variant="primary" loading={posting} onClick={post}>
-              Post review
+              Post Review
             </Button>
           </>
         }
       >
         <div className="stack">
           <RatingInput value={rating} on_change={set_rating} />
-          <TextAreaField label="Your review (optional)" value={comment} maxLength={1000} onChange={(event) => set_comment(event.target.value)} />
+          <TextAreaField label="Your Review (Optional)" value={comment} maxLength={1000} onChange={(event) => set_comment(event.target.value)} />
         </div>
       </Modal>
     </div>

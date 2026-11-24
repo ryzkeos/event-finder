@@ -1,3 +1,5 @@
+import { style_text } from '../lib/text_style';
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -29,12 +31,12 @@ async function parse_error(response: Response): Promise<ApiError> {
   try {
     const body = (await response.json()) as { error?: { code?: string; message?: string; details?: { path: string; message: string }[] } };
     if (body.error) {
-      return new ApiError(response.status, body.error.code ?? 'error', body.error.message ?? 'Something went wrong', body.error.details);
+      return new ApiError(response.status, body.error.code ?? 'error', body.error.message ?? 'Something Went Wrong', body.error.details);
     }
   } catch {
-    return new ApiError(response.status, 'error', 'Something went wrong');
+    return new ApiError(response.status, 'error', 'Something Went Wrong');
   }
-  return new ApiError(response.status, 'error', 'Something went wrong');
+  return new ApiError(response.status, 'error', 'Something Went Wrong');
 }
 
 async function request<T>(method: string, path: string, options: { params?: Params; body?: unknown; form?: FormData; signal?: AbortSignal } = {}): Promise<T> {
@@ -58,7 +60,7 @@ async function request<T>(method: string, path: string, options: { params?: Para
     });
   } catch (error) {
     if ((error as { name?: string }).name === 'AbortError') throw error;
-    throw new ApiError(0, 'network_error', 'Cannot reach the server. Check your connection and try again.');
+    throw new ApiError(0, 'network_error', 'Cannot Reach the Server. Check Your Connection and Try Again.');
   }
 
   if (!response.ok) {
@@ -80,14 +82,14 @@ export const api = {
 };
 
 export function error_message(error: unknown): string {
-  if (error instanceof ApiError) return error.message;
-  return 'Something went wrong. Try again.';
+  if (error instanceof ApiError) return style_text(error.message);
+  return 'Something Went Wrong. Try Again.';
 }
 
 export function field_errors(error: unknown): Record<string, string> {
   if (!(error instanceof ApiError) || !error.details) return {};
   const result: Record<string, string> = {};
-  for (const detail of error.details) if (!(detail.path in result)) result[detail.path] = detail.message;
+  for (const detail of error.details) if (!(detail.path in result)) result[detail.path] = style_text(detail.message);
   return result;
 }
 

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { style_text } from '../../lib/text_style';
 import { api } from '../../api/client';
 import { use_graph } from '../../api/data';
 import type { EventView, Route, RoutesResponse, TravelMode } from '../../api/types';
@@ -46,8 +47,8 @@ export function RoutesSection({ event, mode, on_mode, on_routes, on_pick_start }
   return (
     <section className="routes" aria-label="Routes">
       <div className="row routes_head">
-        <h3>Getting there</h3>
-        <div className="segmented" role="group" aria-label="Travel mode">
+        <h3>Getting There</h3>
+        <div className="segmented" role="group" aria-label="Travel Mode">
           {MODES.map((item) => (
             <button key={item} type="button" aria-pressed={mode === item} onClick={() => on_mode(item)}>
               <Icon name={item === 'drive' ? 'car' : item} /> {MODE_LABEL[item]}
@@ -57,25 +58,25 @@ export function RoutesSection({ event, mode, on_mode, on_routes, on_pick_start }
       </div>
 
       {closed ? (
-        <p className="muted">{event.phase === 'ended' ? 'This event has ended, so there is no route to plan.' : 'This event was cancelled, so there is no route to plan.'}</p>
+        <p className="muted">{event.phase === 'ended' ? 'This Event Has Ended, so There Is No Route to Plan.' : 'This Event Was Cancelled, so There Is No Route to Plan.'}</p>
       ) : !params ? (
         <div className="state_inline">
-          <p>Set where you are starting from to see routes and when to leave.</p>
+          <p>Set Where You Are Starting From to See Routes and When to Leave.</p>
           <Button icon="locate" onClick={on_pick_start}>
-            Set start
+            Set Start
           </Button>
         </div>
       ) : state.loading ? (
         <SkeletonRows count={2} height="4.5rem" />
       ) : state.error ? (
-        <ErrorState error={state.error} on_retry={state.reload} title="Could not load routes" />
+        <ErrorState error={state.error} on_retry={state.reload} title="Could Not Load Routes" />
       ) : state.data?.no_route ? (
         <div className="state_inline state_inline_warning" role="status">
           <Icon name="block" />
           <div>
-            <strong>No route found</strong>
-            <p>{state.data.message}</p>
-            <p className="muted">{other_area ? `Your start is in ${start_region} and this event is in ${event_region}. The two areas are not connected by roads here. Pick a start in ${event_region}.` : 'Try another travel mode or a different start.'}</p>
+            <strong>No Route Found</strong>
+            <p>{style_text(state.data.message ?? '')}</p>
+            <p className="muted">{other_area ? `Your start is in ${start_region} and this event is in ${event_region}. The two areas are not connected by roads here. Pick a start in ${event_region}.` : 'Try Another Travel Mode or a Different Start.'}</p>
           </div>
         </div>
       ) : (
@@ -85,16 +86,16 @@ export function RoutesSection({ event, mode, on_mode, on_routes, on_pick_start }
               <Icon name="clock" />
               {state.data.leave_by.is_late ? (
                 <span>
-                  You are already late for the start. The trip takes {format_duration(state.data.leave_by.route_time_s)}.
+                  You Are Already Late for the Start. The Trip Takes {format_duration(state.data.leave_by.route_time_s)}.
                 </span>
               ) : (
                 <span>
-                  Leave by <strong>{format_time(state.data.leave_by.leave_at)}</strong> to arrive with a {Math.round(state.data.leave_by.buffer_s / 60)} min buffer.
+                  Leave by <strong>{format_time(state.data.leave_by.leave_at)}</strong> to Arrive With a {Math.round(state.data.leave_by.buffer_s / 60)} min Buffer.
                 </span>
               )}
             </p>
           ) : null}
-          <ul className="route_list" role="radiogroup" aria-label="Route options">
+          <ul className="route_list" role="radiogroup" aria-label="Route Options">
             {routes.map((route, index) => (
               <li key={index}>
                 <button type="button" role="radio" aria-checked={selected === index} className={`route_card${selected === index ? ' route_card_selected' : ''}`} onClick={() => set_selected(index)}>
@@ -108,11 +109,11 @@ export function RoutesSection({ event, mode, on_mode, on_routes, on_pick_start }
           </ul>
           {routes[selected] ? (
             <details className="directions">
-              <summary>Directions ({routes[selected].steps.length} steps)</summary>
+              <summary>Directions ({routes[selected].steps.length} Steps)</summary>
               <ol>
                 {routes[selected].steps.map((step, index) => (
                   <li key={index}>
-                    <span>{step.instruction}</span>
+                    <span>{style_text(step.instruction)}</span>
                     <span className="muted">
                       {format_distance(step.distance_m)}, {format_duration(step.time_s)}
                     </span>

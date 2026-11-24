@@ -25,7 +25,7 @@ export function ReviewsPage() {
     set_busy_id(review.id);
     try {
       await api.patch(`/admin/reviews/${review.id}`, { is_hidden: !review.is_hidden });
-      toast.success(review.is_hidden ? 'Review is visible again.' : 'Review hidden from the app.');
+      toast.success(review.is_hidden ? 'Review Is Visible Again.' : 'Review Hidden From the App.');
       state.reload();
     } catch (caught) {
       toast.error(error_message(caught));
@@ -40,7 +40,7 @@ export function ReviewsPage() {
       <div className="page_head">
         <h1>Reviews</h1>
         <SelectField label="Show" value={hidden} onChange={(e) => { set_hidden(e.target.value); set_page(1); }} field_class="field_compact">
-          <option value="">All reviews</option>
+          <option value="">All Reviews</option>
           <option value="false">Visible</option>
           <option value="true">Hidden</option>
         </SelectField>
@@ -50,7 +50,7 @@ export function ReviewsPage() {
       ) : state.error ? (
         <ErrorState error={state.error} on_retry={state.reload} />
       ) : items.length === 0 ? (
-        <EmptyState icon="star" title="No reviews here" body="Reviews appear after attendees rate an event that has ended." />
+        <EmptyState icon="star" title="No Reviews Here" body="Reviews Appear After Attendees Rate an Event That Has Ended." />
       ) : (
         <>
           <div className="table_wrap">
@@ -78,7 +78,7 @@ export function ReviewsPage() {
                       <Stars value={review.rating} label={`${review.rating} of 5`} />
                     </td>
                     <td className="cell_truncate" title={review.comment}>
-                      {review.comment || <span className="muted">No comment</span>}
+                      {review.comment || <span className="muted">No Comment</span>}
                       {review.is_hidden ? <span className="badge badge_error"> Hidden</span> : null}
                     </td>
                     <td>{format_datetime(review.created_at)}</td>
@@ -108,9 +108,9 @@ export function UsersPage() {
 
   const change = async (target: User, role: 'admin' | 'user') => {
     const ok = await confirm({
-      title: role === 'admin' ? `Make ${target.name} an admin?` : `Remove admin rights from ${target.name}?`,
-      body: role === 'admin' ? 'Admins can manage events, the graph and users.' : 'They keep their account but lose access to admin pages.',
-      confirm_label: role === 'admin' ? 'Make admin' : 'Remove admin',
+      title: role === 'admin' ? `Make ${target.name} an Admin?` : `Remove Admin Rights From ${target.name}?`,
+      body: role === 'admin' ? 'Admins Can Manage Events, the Graph and Users.' : 'They Keep Their Account but Lose Access to Admin Pages.',
+      confirm_label: role === 'admin' ? 'Make Admin' : 'Remove Admin',
       danger: role === 'user',
     });
     if (!ok) return;
@@ -161,11 +161,11 @@ export function UsersPage() {
                       <span className="muted">You</span>
                     ) : item.role === 'user' ? (
                       <Button small loading={busy_id === item.id} onClick={() => change(item, 'admin')}>
-                        Make admin
+                        Make Admin
                       </Button>
                     ) : (
                       <Button small variant="danger" loading={busy_id === item.id} onClick={() => change(item, 'user')}>
-                        Remove admin
+                        Remove Admin
                       </Button>
                     )}
                   </td>
@@ -187,13 +187,13 @@ export function AuditPage() {
   return (
     <div className="stack admin_section">
       <div className="page_head">
-        <h1>Audit log</h1>
+        <h1>Audit Log</h1>
         <SelectField label="Target" value={target} onChange={(e) => { set_target(e.target.value); set_page(1); }} field_class="field_compact">
           <option value="">Everything</option>
           <option value="event">Events</option>
-          <option value="node">Graph places</option>
-          <option value="edge">Graph roads</option>
-          <option value="traffic_rule">Traffic rules</option>
+          <option value="node">Graph Places</option>
+          <option value="edge">Graph Roads</option>
+          <option value="traffic_rule">Traffic Rules</option>
           <option value="category">Categories</option>
           <option value="review">Reviews</option>
           <option value="user">Users</option>
@@ -204,7 +204,7 @@ export function AuditPage() {
       ) : state.error ? (
         <ErrorState error={state.error} on_retry={state.reload} />
       ) : items.length === 0 ? (
-        <EmptyState icon="history" title="No log entries" body="Admin changes are recorded here." />
+        <EmptyState icon="history" title="No Log Entries" body="Admin Changes Are Recorded Here." />
       ) : (
         <>
           <div className="table_wrap">
@@ -244,7 +244,7 @@ const REASON: Record<string, string> = { no_edges: 'has no roads', all_edges_blo
 export function GraphCheckPage() {
   const state = use_async<VerifyResult>((signal) => api.get<VerifyResult>('/admin/graph/verify', undefined, signal), []);
   if (state.loading && !state.data) return <SkeletonRows count={4} height="4rem" />;
-  if (state.error || !state.data) return <ErrorState error={state.error} on_retry={state.reload} title="Could not check the graph" />;
+  if (state.error || !state.data) return <ErrorState error={state.error} on_retry={state.reload} title="Could Not Check the Graph" />;
   const data = state.data;
   const stats = data.stats;
   const problems = data.isolated_nodes.length + data.unreachable_events.length + data.weight_issues.length;
@@ -252,27 +252,27 @@ export function GraphCheckPage() {
   return (
     <div className="stack admin_section">
       <div className="page_head">
-        <h1>Graph check</h1>
+        <h1>Graph Check</h1>
         <Button icon="refresh" loading={state.loading} onClick={state.reload}>
-          Check again
+          Check Again
         </Button>
       </div>
       <p className={`leave_by${problems > 0 ? ' leave_by_late' : ''}`} role="status">
         <Icon name={problems > 0 ? 'alert' : 'check'} />
-        <span>{problems > 0 ? `${problems} thing${problems === 1 ? '' : 's'} to fix before every event is reachable.` : 'The graph looks healthy. Every event can be reached.'}</span>
+        <span>{problems > 0 ? `${problems} thing${problems === 1 ? '' : 's'} to fix before every event is reachable.` : 'The Graph Looks Healthy. Every Event Can Be Reached.'}</span>
       </p>
 
       <div className="stat_grid">
         <div className="stat"><span className="stat_value">{stats.node_count}</span><span className="stat_label">Places</span></div>
         <div className="stat"><span className="stat_value">{stats.edge_count}</span><span className="stat_label">Roads</span></div>
-        <div className="stat"><span className="stat_value">{stats.blocked_edge_count}</span><span className="stat_label">Closed roads</span></div>
-        <div className="stat"><span className="stat_value">{stats.one_way_edge_count}</span><span className="stat_label">One-way roads</span></div>
-        <div className="stat"><span className="stat_value">{stats.component_count}</span><span className="stat_label">Connected areas</span><span className="muted">Largest has {stats.largest_component_size} places</span></div>
+        <div className="stat"><span className="stat_value">{stats.blocked_edge_count}</span><span className="stat_label">Closed Roads</span></div>
+        <div className="stat"><span className="stat_value">{stats.one_way_edge_count}</span><span className="stat_label">One-Way Roads</span></div>
+        <div className="stat"><span className="stat_value">{stats.component_count}</span><span className="stat_label">Connected Areas</span><span className="muted">Largest Has {stats.largest_component_size} Places</span></div>
       </div>
 
       {data.isolated_nodes.length > 0 ? (
-        <section className="stack" aria-label="Isolated places">
-          <h2>Places nobody can reach</h2>
+        <section className="stack" aria-label="Isolated Places">
+          <h2>Places Nobody Can Reach</h2>
           <ul className="plain_list">
             {data.isolated_nodes.map((item) => (
               <li key={item.node_id}>
@@ -284,12 +284,12 @@ export function GraphCheckPage() {
       ) : null}
 
       {data.unreachable_events.length > 0 ? (
-        <section className="stack" aria-label="Unreachable events">
-          <h2>Events without a route</h2>
+        <section className="stack" aria-label="Unreachable Events">
+          <h2>Events Without a Route</h2>
           <ul className="plain_list">
             {data.unreachable_events.map((item) => (
               <li key={item.event_id}>
-                <Link to={`/admin/events/${item.event_id}`}>{item.title}</Link> is not connected to the main road network.
+                <Link to={`/admin/events/${item.event_id}`}>{item.title}</Link> Is Not Connected to the Main Road Network.
               </li>
             ))}
           </ul>
@@ -297,17 +297,17 @@ export function GraphCheckPage() {
       ) : null}
 
       {data.weight_issues.length > 0 ? (
-        <section className="stack" aria-label="Weight problems">
-          <h2>Roads with missing or negative values</h2>
+        <section className="stack" aria-label="Weight Problems">
+          <h2>Roads With Missing or Negative Values</h2>
           <ul className="plain_list">
             {data.weight_issues.map((item, index) => (
               <li key={index}>
-                Road #{item.edge_id}: {item.field.replace(/_/g, ' ')} is {item.problem}.
+                Road #{item.edge_id}: {item.field.replace(/_/g, ' ')} Is {item.problem}.
               </li>
             ))}
           </ul>
           <Link to="/admin/graph" className="btn">
-            Open the graph editor
+            Open the Graph Editor
           </Link>
         </section>
       ) : null}

@@ -33,7 +33,7 @@ export function EventRow({ event, selected, on_select, show_route_time }: Props)
         <span className="event_row_side">
           {event.is_favorite ? <Icon name="heart" filled size={16} /> : null}
           {show_route_time && event.route_time_s !== null ? <strong>{format_duration(event.route_time_s)}</strong> : event.distance_m !== null ? <strong>{format_distance(event.distance_m)}</strong> : null}
-          {show_route_time && event.route_time_s === null ? <span className="muted">No route</span> : null}
+          {show_route_time && event.route_time_s === null ? <span className="muted">No Route</span> : null}
         </span>
       </button>
     </li>

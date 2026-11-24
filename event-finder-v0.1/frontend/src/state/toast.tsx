@@ -64,7 +64,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 {item.action.label}
               </Button>
             ) : null}
-            <IconButton icon="close" label="Dismiss message" onClick={() => dismiss(item.id)} />
+            <IconButton icon="close" label="Dismiss Message" onClick={() => dismiss(item.id)} />
           </div>
         ))}
       </div>

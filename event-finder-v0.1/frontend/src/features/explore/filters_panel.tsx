@@ -30,11 +30,11 @@ export function FiltersPanel({ filters, categories, has_start, on_change }: Prop
       </fieldset>
 
       <SelectField label="When" value={filters.date_range} onChange={(event) => patch({ date_range: event.target.value as Filters['date_range'] })}>
-        <option value="">Any time</option>
+        <option value="">Any Time</option>
         <option value="today">Today</option>
-        <option value="this_week">This week</option>
-        <option value="this_weekend">This weekend</option>
-        <option value="custom">Pick dates</option>
+        <option value="this_week">This Week</option>
+        <option value="this_weekend">This Weekend</option>
+        <option value="custom">Pick Dates</option>
       </SelectField>
       {filters.date_range === 'custom' ? (
         <div className="grid_2">
@@ -44,34 +44,34 @@ export function FiltersPanel({ filters, categories, has_start, on_change }: Prop
       ) : null}
 
       <SelectField label="Price" value={filters.is_free} onChange={(event) => patch({ is_free: event.target.value as Filters['is_free'] })}>
-        <option value="">Any price</option>
-        <option value="true">Free only</option>
-        <option value="false">Paid only</option>
+        <option value="">Any Price</option>
+        <option value="true">Free Only</option>
+        <option value="false">Paid Only</option>
       </SelectField>
-      {filters.is_free !== 'true' ? <TextField label="Highest price (PHP)" type="number" min={0} inputMode="numeric" value={filters.price_max} onChange={(event) => patch({ price_max: event.target.value })} /> : null}
+      {filters.is_free !== 'true' ? <TextField label="Highest Price (PHP)" type="number" min={0} inputMode="numeric" value={filters.price_max} onChange={(event) => patch({ price_max: event.target.value })} /> : null}
 
       <SelectField label="Rating" value={filters.min_rating} onChange={(event) => patch({ min_rating: event.target.value })}>
-        <option value="">Any rating</option>
-        <option value="3">3 stars and up</option>
-        <option value="4">4 stars and up</option>
-        <option value="4.5">4.5 stars and up</option>
+        <option value="">Any Rating</option>
+        <option value="3">3 Stars and Up</option>
+        <option value="4">4 Stars and Up</option>
+        <option value="4.5">4.5 Stars and Up</option>
       </SelectField>
 
       <TextField
-        label="Within (minutes)"
+        label="Within (Minutes)"
         type="number"
         min={1}
         inputMode="numeric"
         value={filters.max_minutes}
         onChange={(event) => patch({ max_minutes: event.target.value })}
         disabled={!has_start}
-        hint={has_start ? undefined : 'Set your start to search by travel time.'}
+        hint={has_start ? undefined : 'Set Your Start to Search by Travel Time.'}
       />
-      <Switch label="Count road travel time, not straight distance" checked={filters.by_route} disabled={!has_start || !filters.max_minutes} onChange={(event) => patch({ by_route: event.target.checked })} />
-      <CheckBox label="Include events that have ended" checked={filters.include_ended} onChange={(event) => patch({ include_ended: event.target.checked })} />
+      <Switch label="Count Road Travel Time, Not Straight Distance" checked={filters.by_route} disabled={!has_start || !filters.max_minutes} onChange={(event) => patch({ by_route: event.target.checked })} />
+      <CheckBox label="Include Events That Have Ended" checked={filters.include_ended} onChange={(event) => patch({ include_ended: event.target.checked })} />
 
       <Button variant="quiet" onClick={() => on_change({ ...DEFAULT_FILTERS, mode: filters.mode, sort: filters.sort, q: filters.q })}>
-        Clear filters
+        Clear Filters
       </Button>
     </div>
   );

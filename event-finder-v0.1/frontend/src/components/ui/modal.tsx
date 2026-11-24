@@ -119,7 +119,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
         on_close={() => finish(false)}
         footer={
           <>
-            <Button onClick={() => finish(false)}>Keep it</Button>
+            <Button onClick={() => finish(false)}>Keep It</Button>
             <Button variant={pending?.danger ? 'danger' : 'primary'} data-autofocus="" onClick={() => finish(true)}>
               {pending?.confirm_label}
             </Button>

@@ -84,7 +84,7 @@ export function OriginProvider({ children }: { children: ReactNode }) {
     () =>
       new Promise<void>((resolve, reject) => {
         if (!navigator.geolocation) {
-          reject(new Error('Your browser cannot share its location.'));
+          reject(new Error('Your Browser Cannot Share Its Location.'));
           return;
         }
         navigator.geolocation.getCurrentPosition(
