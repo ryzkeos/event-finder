@@ -13,8 +13,8 @@ import { use_toast } from '../../state/toast';
 
 const TOOLS: { id: EditTool; label: string; icon: 'cursor' | 'plus' | 'route' }[] = [
   { id: 'select', label: 'Select', icon: 'cursor' },
-  { id: 'add_node', label: 'Add place', icon: 'plus' },
-  { id: 'add_edge', label: 'Add road', icon: 'route' },
+  { id: 'add_node', label: 'Add Place', icon: 'plus' },
+  { id: 'add_edge', label: 'Add Road', icon: 'route' },
 ];
 
 const TYPE_LABEL: Record<NodeType, string> = { junction: 'Junction', place: 'Place', venue: 'Venue' };
@@ -148,7 +148,7 @@ export function GraphEditorPage() {
       return;
     }
     const body = { name: node_draft.name.trim(), type: node_draft.type, lat: node_draft.lat, lng: node_draft.lng };
-    const ok = await run(() => (node_draft.id === null ? api.post('/admin/graph/nodes', body) : api.patch(`/admin/graph/nodes/${node_draft.id}`, body)), node_draft.id === null ? 'Place added. Connect it with a road so people can reach it.' : 'Place updated.', set_errors);
+    const ok = await run(() => (node_draft.id === null ? api.post('/admin/graph/nodes', body) : api.patch(`/admin/graph/nodes/${node_draft.id}`, body)), node_draft.id === null ? 'Place Added. Connect It With a Road so People Can Reach It.' : 'Place Updated.', set_errors);
     if (ok) set_node_draft(null);
   };
 
@@ -157,40 +157,40 @@ export function GraphEditorPage() {
     const numbers = { distance_m: num_or_undefined(edge_draft.distance_m), walk_time_s: num_or_undefined(edge_draft.walk_time_s), bike_time_s: num_or_undefined(edge_draft.bike_time_s), drive_time_s: num_or_undefined(edge_draft.drive_time_s) };
     const bad = Object.entries(numbers).find(([, value]) => value !== undefined && (!Number.isFinite(value) || value < 0));
     if (bad) {
-      set_errors({ [bad[0]]: 'Enter a number of 0 or more.' });
+      set_errors({ [bad[0]]: 'Enter a Number of 0 or More.' });
       return;
     }
     const common = { ...numbers, is_one_way: edge_draft.is_one_way, is_blocked: edge_draft.is_blocked, road_name: edge_draft.road_name.trim() || null };
     const ok = await run(
       () => (edge_draft.id === null ? api.post('/admin/graph/edges', { from_node_id: edge_draft.from_node_id, to_node_id: edge_draft.to_node_id, ...common }) : api.patch(`/admin/graph/edges/${edge_draft.id}`, common)),
-      edge_draft.id === null ? 'Road added.' : 'Road updated.',
+      edge_draft.id === null ? 'Road Added.' : 'Road Updated.',
       set_errors,
     );
     if (ok) set_edge_draft(null);
   };
 
-  const toggle_block = (item: GraphEdge) => run(() => api.patch(`/admin/graph/edges/${item.id}`, { is_blocked: !item.is_blocked }), item.is_blocked ? 'Road reopened. Routes use it again.' : 'Road closed. Routes avoid it now.');
+  const toggle_block = (item: GraphEdge) => run(() => api.patch(`/admin/graph/edges/${item.id}`, { is_blocked: !item.is_blocked }), item.is_blocked ? 'Road Reopened. Routes Use It Again.' : 'Road Closed. Routes Avoid It Now.');
 
   const remove_node = async (item: GraphNode) => {
-    const ok = await confirm({ title: `Delete ${item.name}?`, body: 'Roads connected to it are deleted too. Events pinned here must be moved first.', confirm_label: 'Delete place', danger: true });
-    if (ok && (await run(() => api.del(`/admin/graph/nodes/${item.id}`), 'Place deleted.'))) set_node_id(null);
+    const ok = await confirm({ title: `Delete ${item.name}?`, body: 'Roads Connected to It Are Deleted Too. Events Pinned Here Must Be Moved First.', confirm_label: 'Delete Place', danger: true });
+    if (ok && (await run(() => api.del(`/admin/graph/nodes/${item.id}`), 'Place Deleted.'))) set_node_id(null);
   };
 
   const remove_edge = async (item: GraphEdge) => {
-    const ok = await confirm({ title: 'Delete this road?', body: `${name_of(item.from_node_id)} to ${name_of(item.to_node_id)}`, confirm_label: 'Delete road', danger: true });
-    if (ok && (await run(() => api.del(`/admin/graph/edges/${item.id}`), 'Road deleted.'))) set_edge_id(null);
+    const ok = await confirm({ title: 'Delete This Road?', body: `${name_of(item.from_node_id)} to ${name_of(item.to_node_id)}`, confirm_label: 'Delete Road', danger: true });
+    if (ok && (await run(() => api.del(`/admin/graph/edges/${item.id}`), 'Road Deleted.'))) set_edge_id(null);
   };
 
   if (graph.loading && !data) return <SkeletonRows count={3} height="6rem" />;
-  if (graph.error || !data) return <ErrorState error={graph.error} on_retry={graph.reload} title="Could not load the graph" />;
+  if (graph.error || !data) return <ErrorState error={graph.error} on_retry={graph.reload} title="Could Not Load the Graph" />;
 
   const hint =
-    tool === 'add_node' ? 'Tap an empty spot to place a new node.' : tool === 'add_edge' ? (from_id === null ? 'Tap the first place of the road.' : `Tap the second place. Starting from ${name_of(from_id)}.`) : 'Tap a place or a road to edit it. Drag to pan, scroll to zoom.';
+    tool === 'add_node' ? 'Tap an Empty Spot to Place a New Node.' : tool === 'add_edge' ? (from_id === null ? 'Tap the First Place of the Road.' : `Tap the Second Place. Starting From ${name_of(from_id)}.`) : 'Tap a Place or a Road to Edit It. Drag to Pan, Scroll to Zoom.';
 
   return (
     <div className="graph_editor">
       <div className="graph_editor_stage">
-        <div className="graph_toolbar" role="toolbar" aria-label="Graph tools">
+        <div className="graph_toolbar" role="toolbar" aria-label="Graph Tools">
           {TOOLS.map((item) => (
             <button key={item.id} type="button" aria-pressed={tool === item.id} onClick={() => set_tool(item.id)}>
               <Icon name={item.icon} /> {item.label}
@@ -202,7 +202,7 @@ export function GraphEditorPage() {
         </p>
         <GraphCanvas
           graph={data}
-          label="Graph editor"
+          label="Graph Editor"
           show_legend={false}
           edit={{ tool, selected_node_id: node_id, selected_edge_id: edge_id, pending_from: from_id, on_node: select_node, on_edge: select_edge, on_canvas }}
         />
@@ -210,7 +210,7 @@ export function GraphEditorPage() {
 
       <aside className="graph_side stack" aria-label="Selection">
         <p className="muted">
-          {data.nodes.length} places, {data.edges.length} roads
+          {data.nodes.length} Places, {data.edges.length} Roads
         </p>
         {node ? (
           <div className="stack">
@@ -243,14 +243,14 @@ export function GraphEditorPage() {
             </dl>
             <div className="row">
               {edge.is_blocked ? <span className="badge badge_error">Closed</span> : null}
-              {edge.is_one_way ? <span className="badge">One way</span> : null}
+              {edge.is_one_way ? <span className="badge">One Way</span> : null}
             </div>
             <div className="row">
               <Button icon="edit" onClick={() => open_edge_edit(edge)}>
                 Edit
               </Button>
               <Button icon="block" loading={saving} onClick={() => toggle_block(edge)}>
-                {edge.is_blocked ? 'Reopen' : 'Close road'}
+                {edge.is_blocked ? 'Reopen' : 'Close Road'}
               </Button>
               <Button variant="danger" icon="trash" onClick={() => remove_edge(edge)}>
                 Delete
@@ -258,11 +258,11 @@ export function GraphEditorPage() {
             </div>
           </div>
         ) : (
-          <p className="muted">Nothing selected. Pick a place or a road on the graph.</p>
+          <p className="muted">Nothing Selected. Pick a Place or a Road on the Graph.</p>
         )}
       </aside>
 
-      <Modal open={node_draft !== null} title={node_draft?.id === null ? 'Add a place' : 'Edit place'} on_close={() => set_node_draft(null)} footer={<><Button onClick={() => set_node_draft(null)}>Cancel</Button><Button variant="primary" loading={saving} onClick={save_node}>Save place</Button></>}>
+      <Modal open={node_draft !== null} title={node_draft?.id === null ? 'Add a Place' : 'Edit Place'} on_close={() => set_node_draft(null)} footer={<><Button onClick={() => set_node_draft(null)}>Cancel</Button><Button variant="primary" loading={saving} onClick={save_node}>Save Place</Button></>}>
         {node_draft ? (
           <div className="stack">
             <TextField label="Name" value={node_draft.name} maxLength={80} onChange={(e) => set_node_draft({ ...node_draft, name: e.target.value })} error={errors.name} data-autofocus="" />
@@ -275,21 +275,21 @@ export function GraphEditorPage() {
         ) : null}
       </Modal>
 
-      <Modal open={edge_draft !== null} title={edge_draft?.id === null ? 'Add a road' : 'Edit road'} on_close={() => set_edge_draft(null)} footer={<><Button onClick={() => set_edge_draft(null)}>Cancel</Button><Button variant="primary" loading={saving} onClick={save_edge}>Save road</Button></>}>
+      <Modal open={edge_draft !== null} title={edge_draft?.id === null ? 'Add a Road' : 'Edit Road'} on_close={() => set_edge_draft(null)} footer={<><Button onClick={() => set_edge_draft(null)}>Cancel</Button><Button variant="primary" loading={saving} onClick={save_edge}>Save Road</Button></>}>
         {edge_draft ? (
           <div className="stack">
             <p>
               {name_of(edge_draft.from_node_id)} to {name_of(edge_draft.to_node_id)}
             </p>
-            <TextField label="Road name" value={edge_draft.road_name} maxLength={80} onChange={(e) => set_edge_draft({ ...edge_draft, road_name: e.target.value })} error={errors.road_name} />
+            <TextField label="Road Name" value={edge_draft.road_name} maxLength={80} onChange={(e) => set_edge_draft({ ...edge_draft, road_name: e.target.value })} error={errors.road_name} />
             <div className="grid_2">
-              <TextField label="Distance (m)" type="number" min={0} value={edge_draft.distance_m} onChange={(e) => set_edge_draft({ ...edge_draft, distance_m: e.target.value })} error={errors.distance_m} />
-              <TextField label="Walk (s)" type="number" min={0} value={edge_draft.walk_time_s} onChange={(e) => set_edge_draft({ ...edge_draft, walk_time_s: e.target.value })} error={errors.walk_time_s} />
-              <TextField label="Bike (s)" type="number" min={0} value={edge_draft.bike_time_s} onChange={(e) => set_edge_draft({ ...edge_draft, bike_time_s: e.target.value })} error={errors.bike_time_s} />
-              <TextField label="Drive (s)" type="number" min={0} value={edge_draft.drive_time_s} onChange={(e) => set_edge_draft({ ...edge_draft, drive_time_s: e.target.value })} error={errors.drive_time_s} />
+              <TextField label="Distance (M)" type="number" min={0} value={edge_draft.distance_m} onChange={(e) => set_edge_draft({ ...edge_draft, distance_m: e.target.value })} error={errors.distance_m} />
+              <TextField label="Walk (S)" type="number" min={0} value={edge_draft.walk_time_s} onChange={(e) => set_edge_draft({ ...edge_draft, walk_time_s: e.target.value })} error={errors.walk_time_s} />
+              <TextField label="Bike (S)" type="number" min={0} value={edge_draft.bike_time_s} onChange={(e) => set_edge_draft({ ...edge_draft, bike_time_s: e.target.value })} error={errors.bike_time_s} />
+              <TextField label="Drive (S)" type="number" min={0} value={edge_draft.drive_time_s} onChange={(e) => set_edge_draft({ ...edge_draft, drive_time_s: e.target.value })} error={errors.drive_time_s} />
             </div>
-            <p className="muted">Leave distance and times empty to fill them from the straight line between the two places.</p>
-            <CheckBox label="One way (from the first place to the second)" checked={edge_draft.is_one_way} onChange={(e) => set_edge_draft({ ...edge_draft, is_one_way: e.target.checked })} />
+            <p className="muted">Leave Distance and Times Empty to Fill Them From the Straight Line Between the Two Places.</p>
+            <CheckBox label="One Way (From the First Place to the Second)" checked={edge_draft.is_one_way} onChange={(e) => set_edge_draft({ ...edge_draft, is_one_way: e.target.checked })} />
             <CheckBox label="Closed" checked={edge_draft.is_blocked} onChange={(e) => set_edge_draft({ ...edge_draft, is_blocked: e.target.checked })} />
           </div>
         ) : null}

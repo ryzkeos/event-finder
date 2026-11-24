@@ -48,7 +48,7 @@ export function TextField({ label, error, hint, field_class, type = 'text', id: 
       />
       <label htmlFor={id}>{label}</label>
       {is_password ? (
-        <IconButton className="field_icon_btn" icon={shown ? 'eye_off' : 'eye'} label={shown ? 'Hide password' : 'Show password'} onClick={() => set_shown((value) => !value)} />
+        <IconButton className="field_icon_btn" icon={shown ? 'eye_off' : 'eye'} label={shown ? 'Hide Password' : 'Show Password'} onClick={() => set_shown((value) => !value)} />
       ) : null}
       {always_float ? <Icon name={type === 'time' ? 'clock' : 'calendar'} className="field_icon" /> : null}
       <Messages id={id} error={error} hint={hint} />

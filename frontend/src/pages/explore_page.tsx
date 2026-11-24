@@ -96,8 +96,8 @@ export function ExplorePage() {
   const on_map_click = (lat: number, lng: number) => {
     if (!tapping) return;
     set_tapping(false);
-    origin.set_start({ kind: 'point', lat, lng, label: 'Dropped pin' });
-    toast.success('Start set. Routes now begin there.');
+    origin.set_start({ kind: 'point', lat, lng, label: 'Dropped Pin' });
+    toast.success('Start Set. Routes Now Begin There.');
   };
 
   const has_start = Boolean(start);
@@ -110,7 +110,7 @@ export function ExplorePage() {
       <section className={`explore_panel${list_open ? ' explore_panel_open' : ''}`} aria-label="Events">
         <button type="button" className="panel_handle" onClick={() => set_list_open((value) => !value)} aria-expanded={list_open}>
           <span className="sheet_grip" aria-hidden="true" />
-          <span>{list.loading && !list.data ? 'Loading events' : `${total} ${total === 1 ? 'event' : 'events'}`}</span>
+          <span>{list.loading && !list.data ? 'Loading Events' : `${total} ${total === 1 ? 'Event' : 'Events'}`}</span>
           <Icon name={list_open ? 'chevron_down' : 'chevron_up'} />
         </button>
 
@@ -118,7 +118,7 @@ export function ExplorePage() {
           <div className="panel_search">
             <div className="field field_search">
               <input id="event_search" type="search" placeholder=" " value={filters.q} onChange={(event) => update_filters({ ...filters, q: event.target.value })} maxLength={100} />
-              <label htmlFor="event_search">Search events, venues, tags</label>
+              <label htmlFor="event_search">Search Events, Venues, Tags</label>
             </div>
             <Button icon="filter" aria-expanded={show_filters} aria-pressed={show_filters} onClick={() => set_show_filters((value) => !value)}>
               Filters{filter_count ? ` (${filter_count})` : ''}
@@ -127,10 +127,10 @@ export function ExplorePage() {
 
           <div className="row start_row">
             <Button small icon={origin.start ? 'pin' : 'locate'} onClick={() => set_picker_open(true)}>
-              {origin.start ? `From ${origin.start.label}` : 'Set start'}
+              {origin.start ? `From ${origin.start.label}` : 'Set Start'}
             </Button>
-            {origin.start && !origin.snapped ? <span className="muted">Finding the nearest road</span> : null}
-            {origin.snapped && origin.snapped.snapped_distance_m > 200 ? <span className="badge badge_warning">Far from the road network</span> : null}
+            {origin.start && !origin.snapped ? <span className="muted">Finding the Nearest Road</span> : null}
+            {origin.snapped && origin.snapped.snapped_distance_m > 200 ? <span className="badge badge_warning">Far From the Road Network</span> : null}
             <span className="spacer" />
             <SelectField label="Sort" field_class="field_compact" value={filters.sort} onChange={(event) => update_filters({ ...filters, sort: event.target.value as Filters['sort'] })}>
               {(Object.keys(SORT_LABEL) as Filters['sort'][]).map((key) => (
@@ -147,15 +147,15 @@ export function ExplorePage() {
             {list.loading && !list.data ? (
               <SkeletonRows count={5} height="5.5rem" />
             ) : list.error ? (
-              <ErrorState error={list.error} on_retry={list.reload} title="Could not load events" />
+              <ErrorState error={list.error} on_retry={list.reload} title="Could Not Load Events" />
             ) : list.data && list.data.items.length === 0 ? (
               <EmptyState
                 icon="search"
-                title="No events match"
-                body="Try a wider time window, fewer filters, or a different search."
+                title="No Events Match"
+                body="Try a Wider Time Window, Fewer Filters, or a Different Search."
                 action={
                   filter_count || filters.q ? (
-                    <Button onClick={() => update_filters({ ...DEFAULT_FILTERS, mode: filters.mode })}>Clear search and filters</Button>
+                    <Button onClick={() => update_filters({ ...DEFAULT_FILTERS, mode: filters.mode })}>Clear Search and Filters</Button>
                   ) : undefined
                 }
               />
@@ -177,7 +177,7 @@ export function ExplorePage() {
             <SkeletonRows count={1} height="100%" />
           </div>
         ) : graph.error ? (
-          <ErrorState error={graph.error} on_retry={graph.reload} title="Could not load the map" />
+          <ErrorState error={graph.error} on_retry={graph.reload} title="Could Not Load the Map" />
         ) : graph.data ? (
           <MapSurface
             graph={graph.data}
@@ -197,7 +197,7 @@ export function ExplorePage() {
         {tapping ? (
           <div className="tap_banner" role="status">
             <Icon name="pin" />
-            <span>Tap the map to set your start.</span>
+            <span>Tap the Map to Set Your Start.</span>
             <Button small onClick={() => set_tapping(false)}>
               Cancel
             </Button>
@@ -206,7 +206,7 @@ export function ExplorePage() {
       </div>
 
       {selected_id ? (
-        <aside className="explore_details" aria-label="Event details">
+        <aside className="explore_details" aria-label="Event Details">
           <DetailsPanel
             key={selected_id}
             event_id={selected_id}

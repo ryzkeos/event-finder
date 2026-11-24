@@ -36,7 +36,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const on_unauthorized = () => {
       set_user((current) => {
-        if (current) toast.info('Your session ended. Sign in again to continue.');
+        if (current) toast.info('Your Session Ended. Sign In Again to Continue.');
         return null;
       });
     };

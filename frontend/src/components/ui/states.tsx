@@ -37,7 +37,7 @@ export function EmptyState({ icon = 'info', title, body, action }: EmptyProps) {
   );
 }
 
-export function ErrorState({ error, on_retry, title = 'Could not load this' }: { error: unknown; on_retry?: () => void; title?: string }) {
+export function ErrorState({ error, on_retry, title = 'Could Not Load This' }: { error: unknown; on_retry?: () => void; title?: string }) {
   return (
     <div className="state_box state_box_error" role="alert">
       <span className="state_box_icon">
@@ -47,7 +47,7 @@ export function ErrorState({ error, on_retry, title = 'Could not load this' }: {
       <p className="muted">{error_message(error)}</p>
       {on_retry ? (
         <Button icon="refresh" onClick={on_retry}>
-          Try again
+          Try Again
         </Button>
       ) : null}
     </div>
@@ -57,7 +57,7 @@ export function ErrorState({ error, on_retry, title = 'Could not load this' }: {
 export function Stars({ value, label }: { value: number | null; label?: string }) {
   const rounded = Math.round(value ?? 0);
   return (
-    <span className="stars" role="img" aria-label={label ?? (value === null ? 'No ratings yet' : `${value.toFixed(1)} out of 5`)}>
+    <span className="stars" role="img" aria-label={label ?? (value === null ? 'No Ratings Yet' : `${value.toFixed(1)} out of 5`)}>
       {[1, 2, 3, 4, 5].map((n) => (
         <Icon key={n} name="star" filled={n <= rounded} />
       ))}
@@ -87,11 +87,11 @@ export function Pagination({ page, page_size, total, on_page }: { page: number; 
         {from} to {to} of {total}
       </span>
       <span className="row">
-        <Button small icon="chevron_left" disabled={page <= 1} onClick={() => on_page(page - 1)} aria-label="Previous page" />
+        <Button small icon="chevron_left" disabled={page <= 1} onClick={() => on_page(page - 1)} aria-label="Previous Page" />
         <span>
           Page {page} of {pages}
         </span>
-        <Button small icon="chevron_right" disabled={page >= pages} onClick={() => on_page(page + 1)} aria-label="Next page" />
+        <Button small icon="chevron_right" disabled={page >= pages} onClick={() => on_page(page + 1)} aria-label="Next Page" />
       </span>
     </nav>
   );

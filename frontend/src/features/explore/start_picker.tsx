@@ -27,7 +27,7 @@ export function StartPicker({ open, on_close, on_tap_map }: Props) {
     set_locating(true);
     try {
       await origin.locate();
-      toast.success('Start set to your location.');
+      toast.success('Start Set to Your Location.');
       on_close();
     } catch (caught) {
       toast.error(caught instanceof Error ? caught.message : error_message(caught));
@@ -37,10 +37,10 @@ export function StartPicker({ open, on_close, on_tap_map }: Props) {
   };
 
   return (
-    <Modal open={open} title="Where are you starting from?" on_close={on_close} sheet>
+    <Modal open={open} title="Where Are You Starting From?" on_close={on_close} sheet>
       <div className="stack">
         <Button icon="locate" loading={locating} onClick={use_location}>
-          Use my location
+          Use My Location
         </Button>
         <Button
           icon="pin"
@@ -49,10 +49,10 @@ export function StartPicker({ open, on_close, on_tap_map }: Props) {
             on_tap_map();
           }}
         >
-          Tap a spot on the map
+          Tap a Spot on the Map
         </Button>
 
-        <h3>Saved places</h3>
+        <h3>Saved Places</h3>
         {places.loading ? (
           <SkeletonRows count={2} height="2.8rem" />
         ) : places.error ? (
@@ -77,7 +77,7 @@ export function StartPicker({ open, on_close, on_tap_map }: Props) {
             ))}
           </ul>
         ) : (
-          <p className="muted">You have no saved places yet. Add one on the Places page.</p>
+          <p className="muted">You Have No Saved Places Yet. Add One on the Places Page.</p>
         )}
         {origin.start ? (
           <Button
@@ -87,7 +87,7 @@ export function StartPicker({ open, on_close, on_tap_map }: Props) {
               on_close();
             }}
           >
-            Clear start
+            Clear Start
           </Button>
         ) : null}
       </div>

@@ -4,7 +4,7 @@ const date_formatter = new Intl.DateTimeFormat('en-PH', { timeZone: TIME_ZONE, w
 const time_formatter = new Intl.DateTimeFormat('en-PH', { timeZone: TIME_ZONE, hour: 'numeric', minute: '2-digit' });
 const full_formatter = new Intl.DateTimeFormat('en-PH', { timeZone: TIME_ZONE, month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
 
-export const NONE = 'Not set';
+export const NONE = 'Not Set';
 
 export function format_date(iso: string | null | undefined): string {
   return iso ? date_formatter.format(new Date(iso)) : NONE;
@@ -50,7 +50,7 @@ export function format_distance(meters: number | null | undefined): string {
 export function format_relative(iso: string): string {
   const diff = Date.now() - new Date(iso).getTime();
   const minutes = Math.round(diff / 60000);
-  if (minutes < 1) return 'Just now';
+  if (minutes < 1) return 'Just Now';
   if (minutes < 60) return `${minutes} min ago`;
   const hours = Math.round(minutes / 60);
   if (hours < 24) return `${hours} h ago`;
@@ -58,7 +58,7 @@ export function format_relative(iso: string): string {
 }
 
 export function format_rating(value: number | null): string {
-  return value === null ? 'No ratings yet' : value.toFixed(1);
+  return value === null ? 'No Ratings Yet' : value.toFixed(1);
 }
 
 export function to_local_input(iso: string | null | undefined): string {
@@ -88,7 +88,7 @@ export function today_input(): string {
 
 export const MODE_LABEL = { walk: 'Walk', bike: 'Bike', drive: 'Drive' } as const;
 
-export const PHASE_LABEL = { upcoming: 'Upcoming', ongoing: 'Happening now', ended: 'Ended', cancelled: 'Cancelled' } as const;
+export const PHASE_LABEL = { upcoming: 'Upcoming', ongoing: 'Happening Now', ended: 'Ended', cancelled: 'Cancelled' } as const;
 
 export const STATUS_LABEL = { draft: 'Draft', published: 'Published', cancelled: 'Cancelled' } as const;
 
@@ -96,8 +96,8 @@ export const NOTIFICATION_LABEL: Record<string, string> = {
   waitlist_promoted: 'Waitlist',
   event_cancelled: 'Cancelled',
   event_changed: 'Updated',
-  event_starting_soon: 'Starting soon',
-  leave_now: 'Time to leave',
+  event_starting_soon: 'Starting Soon',
+  leave_now: 'Time to Leave',
 };
 
 export function share_url(event_id: number): string {

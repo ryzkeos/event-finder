@@ -10,18 +10,18 @@ const LINKS = [
   { to: '/admin', label: 'Dashboard', end: true },
   { to: '/admin/events', label: 'Events' },
   { to: '/admin/graph', label: 'Graph' },
-  { to: '/admin/graph_check', label: 'Graph check' },
+  { to: '/admin/graph_check', label: 'Graph Check' },
   { to: '/admin/traffic', label: 'Traffic' },
   { to: '/admin/categories', label: 'Categories' },
   { to: '/admin/reviews', label: 'Reviews' },
   { to: '/admin/users', label: 'Users' },
-  { to: '/admin/audit', label: 'Audit log' },
+  { to: '/admin/audit', label: 'Audit Log' },
 ];
 
 export default function AdminLayout() {
   return (
     <div className="admin">
-      <nav className="tabs admin_tabs" aria-label="Admin sections">
+      <nav className="tabs admin_tabs" aria-label="Admin Sections">
         {LINKS.map((link) => (
           <NavLink key={link.to} to={link.to} end={link.end}>
             {link.label}

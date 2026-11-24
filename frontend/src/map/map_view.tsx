@@ -62,7 +62,7 @@ export function MapView(props: MapViewProps) {
     const element = element_ref.current;
     if (!element) return;
     const map = L.map(element, { zoomControl: false, attributionControl: true, center: DEFAULT_CENTER, zoom: 14, preferCanvas: true });
-    L.control.zoom({ position: 'bottomright', zoomInTitle: 'Zoom in', zoomOutTitle: 'Zoom out' }).addTo(map);
+    L.control.zoom({ position: 'bottomright', zoomInTitle: 'Zoom In', zoomOutTitle: 'Zoom Out' }).addTo(map);
     map_ref.current = map;
 
     let loaded = 0;

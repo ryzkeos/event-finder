@@ -35,8 +35,8 @@ export const DEFAULT_FILTERS: Filters = {
 export const SORT_LABEL: Record<Filters['sort'], string> = {
   soonest: 'Soonest',
   nearest: 'Nearest',
-  shortest_route_time: 'Shortest trip',
-  highest_rated: 'Top rated',
+  shortest_route_time: 'Shortest Trip',
+  highest_rated: 'Top Rated',
 };
 
 export function active_filter_count(filters: Filters): number {

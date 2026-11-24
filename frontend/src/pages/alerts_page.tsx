@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { style_text } from '../lib/text_style';
 import { Link } from 'react-router-dom';
 import { api, error_message } from '../api/client';
 import type { AppNotification } from '../api/types';
@@ -47,7 +48,7 @@ export function AlertsPage() {
       <div className="page_head">
         <h1>Alerts</h1>
         <Button icon="check" loading={busy} disabled={!state.data || state.data.unread_count === 0} onClick={mark_all}>
-          Mark all read
+          Mark All Read
         </Button>
       </div>
       {state.loading && !state.data ? (
@@ -55,7 +56,7 @@ export function AlertsPage() {
       ) : state.error ? (
         <ErrorState error={state.error} on_retry={state.reload} />
       ) : items.length === 0 ? (
-        <EmptyState icon="bell" title="No alerts yet" body="You will see reminders, waitlist updates and changes to events you saved or joined." />
+        <EmptyState icon="bell" title="No Alerts Yet" body="You Will See Reminders, Waitlist Updates and Changes to Events You Saved or Joined." />
       ) : (
         <ul className="alert_list">
           {items.map((item) => (
@@ -63,17 +64,17 @@ export function AlertsPage() {
               <Icon name="bell" />
               <div className="alert_body">
                 <span className="muted">{NOTIFICATION_LABEL[item.type] ?? 'Update'}</span>
-                <span>{item.body}</span>
+                <span>{style_text(item.body)}</span>
                 <span className="muted">{format_relative(item.created_at)}</span>
               </div>
               {item.event_id ? (
                 <Link to={`/events/${item.event_id}`} className="btn btn_small" onClick={() => mark_one(item)}>
-                  View event
+                  View Event
                 </Link>
               ) : null}
               {!item.read ? (
                 <Button small variant="quiet" onClick={() => mark_one(item)}>
-                  Mark read
+                  Mark Read
                 </Button>
               ) : null}
             </li>

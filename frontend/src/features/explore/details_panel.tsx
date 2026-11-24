@@ -54,20 +54,20 @@ export function DetailsPanel({ event_id, mode, on_mode, on_close, on_changed, on
   const join = () =>
     run('rsvp', async () => {
       const result = await api.post<{ status: 'going' | 'waitlisted' }>(`/events/${event_id}/rsvp`);
-      return result.status === 'going' ? 'You are going.' : 'You are on the waitlist.';
+      return result.status === 'going' ? 'You Are Going.' : 'You Are on the Waitlist.';
     });
 
   const leave = async () => {
     const ok = await confirm({
-      title: event?.my_rsvp?.status === 'waitlisted' ? 'Leave the waitlist?' : 'Cancel your spot?',
-      body: 'Your spot goes to the next person on the waitlist.',
-      confirm_label: 'Cancel spot',
+      title: event?.my_rsvp?.status === 'waitlisted' ? 'Leave the Waitlist?' : 'Cancel Your Spot?',
+      body: 'Your Spot Goes to the Next Person on the Waitlist.',
+      confirm_label: 'Cancel Spot',
       danger: true,
     });
     if (!ok) return;
     await run('rsvp', async () => {
       await api.del(`/events/${event_id}/rsvp`);
-      return 'Your spot was cancelled.';
+      return 'Your Spot Was Cancelled.';
     });
   };
 
@@ -75,39 +75,39 @@ export function DetailsPanel({ event_id, mode, on_mode, on_close, on_changed, on
     run('favorite', async () => {
       if (event?.is_favorite) {
         await api.del(`/events/${event_id}/favorite`);
-        return 'Removed from saved.';
+        return 'Removed From Saved.';
       }
       await api.put(`/events/${event_id}/favorite`);
-      return 'Saved. You will hear about changes.';
+      return 'Saved. You Will Hear About Changes.';
     });
 
   const share = async () => {
     const url = share_url(event_id);
     try {
       await navigator.clipboard.writeText(url);
-      toast.success('Link copied.');
+      toast.success('Link Copied.');
     } catch {
-      toast.info(`Copy this link: ${url}`);
+      toast.info(`Copy This Link: ${url}`);
     }
   };
 
   const add_to_trip = () => {
     if (trip.ids.includes(event_id)) {
       trip.remove(event_id);
-      toast.info('Removed from your trip.');
-    } else if (trip.add(event_id)) toast.success('Added to your trip.');
-    else toast.error(`A trip holds up to ${trip.max} events.`);
+      toast.info('Removed From Your Trip.');
+    } else if (trip.add(event_id)) toast.success('Added to Your Trip.');
+    else toast.error(`A Trip Holds up to ${trip.max} Events.`);
   };
 
   const post_review = async () => {
     if (rating < 1) {
-      toast.error('Choose a star rating first.');
+      toast.error('Choose a Star Rating First.');
       return;
     }
     set_posting(true);
     try {
       await api.post(`/events/${event_id}/reviews`, { rating, comment });
-      toast.success('Review posted.');
+      toast.success('Review Posted.');
       set_rating(0);
       set_comment('');
       state.reload();
@@ -125,7 +125,7 @@ export function DetailsPanel({ event_id, mode, on_mode, on_close, on_changed, on
     <div className="details" style={event ? line_style(event.category.id) : undefined}>
       <div className="details_bar">
         <span className="sheet_grip" aria-hidden="true" />
-        <IconButton icon="close" label="Close details" onClick={on_close} />
+        <IconButton icon="close" label="Close Details" onClick={on_close} />
       </div>
 
       {state.loading && !event ? (
@@ -134,7 +134,7 @@ export function DetailsPanel({ event_id, mode, on_mode, on_close, on_changed, on
         </div>
       ) : state.error && !event ? (
         <div className="details_body">
-          <ErrorState error={state.error} on_retry={state.reload} title="Could not load this event" />
+          <ErrorState error={state.error} on_retry={state.reload} title="Could Not Load This Event" />
         </div>
       ) : event ? (
         <div className="details_body">
@@ -157,11 +157,11 @@ export function DetailsPanel({ event_id, mode, on_mode, on_close, on_changed, on
             <dd>{format_money(event.price)}</dd>
             <dt>Spots</dt>
             <dd>
-              {event.capacity === null ? 'Open attendance' : event.is_full ? `Full (${event.going_count} going)` : `${event.spots_left} left of ${event.capacity}`}
-              {event.waitlist_count > 0 ? <span className="muted">, {event.waitlist_count} waiting</span> : null}
+              {event.capacity === null ? 'Open Attendance' : event.is_full ? `Full (${event.going_count} Going)` : `${event.spots_left} left of ${event.capacity}`}
+              {event.waitlist_count > 0 ? <span className="muted">, {event.waitlist_count} Waiting</span> : null}
             </dd>
             <dt>Rating</dt>
-            <dd>{event.rating_avg !== null ? <Stars value={event.rating_avg} label={`Rated ${event.rating_avg.toFixed(1)} of 5 from ${event.rating_count} reviews`} /> : 'No reviews yet'}</dd>
+            <dd>{event.rating_avg !== null ? <Stars value={event.rating_avg} label={`Rated ${event.rating_avg.toFixed(1)} of 5 From ${event.rating_count} Reviews`} /> : 'No Reviews Yet'}</dd>
             <dt>Host</dt>
             <dd>
               {event.organizer_name}
@@ -181,27 +181,27 @@ export function DetailsPanel({ event_id, mode, on_mode, on_close, on_changed, on
           {event.my_rsvp ? (
             <p className="rsvp_note" role="status">
               <Icon name="check" />
-              {event.my_rsvp.status === 'going' ? 'You are going.' : `You are number ${event.my_rsvp.waitlist_position} on the waitlist.`}
+              {event.my_rsvp.status === 'going' ? 'You Are Going.' : `You Are Number ${event.my_rsvp.waitlist_position} on the Waitlist.`}
             </p>
           ) : null}
 
           <div className="row details_actions">
             {event.my_rsvp ? (
               <Button variant="danger" loading={busy === 'rsvp'} onClick={leave}>
-                {event.my_rsvp.status === 'going' ? 'Cancel my spot' : 'Leave waitlist'}
+                {event.my_rsvp.status === 'going' ? 'Cancel My Spot' : 'Leave Waitlist'}
               </Button>
             ) : (
               <Button variant="primary" loading={busy === 'rsvp'} disabled={!can_join} onClick={join}>
-                {event.is_full ? 'Join waitlist' : 'Join event'}
+                {event.is_full ? 'Join Waitlist' : 'Join Event'}
               </Button>
             )}
             <Button icon="heart" loading={busy === 'favorite'} aria-pressed={event.is_favorite} onClick={toggle_favorite}>
               {event.is_favorite ? 'Saved' : 'Save'}
             </Button>
             <Button icon="route" onClick={add_to_trip} aria-pressed={trip.ids.includes(event_id)} disabled={!can_join}>
-              {trip.ids.includes(event_id) ? 'In trip' : 'Add to trip'}
+              {trip.ids.includes(event_id) ? 'In Trip' : 'Add to Trip'}
             </Button>
-            <IconButton icon="share" label="Copy share link" onClick={share} />
+            <IconButton icon="share" label="Copy Share Link" onClick={share} />
           </div>
 
           <RoutesSection event={event} mode={mode} on_mode={on_mode} on_routes={on_routes} on_pick_start={on_pick_start} />
@@ -211,13 +211,13 @@ export function DetailsPanel({ event_id, mode, on_mode, on_close, on_changed, on
             {state.data?.can_review ? (
               <div className="stack review_form">
                 <RatingInput value={rating} on_change={set_rating} />
-                <TextAreaField label="Your review (optional)" value={comment} maxLength={1000} onChange={(e) => set_comment(e.target.value)} />
+                <TextAreaField label="Your Review (Optional)" value={comment} maxLength={1000} onChange={(e) => set_comment(e.target.value)} />
                 <Button variant="primary" loading={posting} onClick={post_review}>
-                  Post review
+                  Post Review
                 </Button>
               </div>
             ) : null}
-            {state.data?.my_review?.is_hidden ? <p className="muted">Your review was hidden by a moderator.</p> : null}
+            {state.data?.my_review?.is_hidden ? <p className="muted">Your Review Was Hidden by a Moderator.</p> : null}
             {state.data && state.data.reviews.length > 0 ? (
               <ul className="review_list">
                 {state.data.reviews.map((review) => (
@@ -232,7 +232,7 @@ export function DetailsPanel({ event_id, mode, on_mode, on_close, on_changed, on
                 ))}
               </ul>
             ) : (
-              <p className="muted">No reviews yet. People who attended can review after the event ends.</p>
+              <p className="muted">No Reviews Yet. People Who Attended Can Review After the Event Ends.</p>
             )}
           </section>
         </div>

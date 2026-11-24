@@ -46,7 +46,7 @@ export function PlacesPage() {
 
   const locate_draft = () => {
     if (!navigator.geolocation) {
-      toast.error('Your browser cannot share its location. Tap the map instead.');
+      toast.error('Your Browser Cannot Share Its Location. Tap the Map Instead.');
       return;
     }
     navigator.geolocation.getCurrentPosition(
@@ -59,8 +59,8 @@ export function PlacesPage() {
   const save = async () => {
     if (!draft) return;
     const next: Record<string, string> = {};
-    if (!draft.name.trim()) next.name = 'Enter a name.';
-    if (!draft.point) next.point = 'Choose a spot on the map or use your location.';
+    if (!draft.name.trim()) next.name = 'Enter a Name.';
+    if (!draft.point) next.point = 'Choose a Spot on the Map or Use Your Location.';
     set_errors(next);
     if (Object.keys(next).length > 0 || !draft.point) return;
     set_saving(true);
@@ -68,7 +68,7 @@ export function PlacesPage() {
       const body = { label: draft.label, name: draft.name.trim(), lat: draft.point.lat, lng: draft.point.lng };
       if (draft.id === null) await api.post('/me/places', body);
       else await api.patch(`/me/places/${draft.id}`, body);
-      toast.success('Place saved.');
+      toast.success('Place Saved.');
       set_draft(null);
       state.reload();
     } catch (caught) {
@@ -81,12 +81,12 @@ export function PlacesPage() {
   };
 
   const remove = async (place: SavedPlace) => {
-    const ok = await confirm({ title: `Delete ${place.name}?`, body: 'You can add it again later.', confirm_label: 'Delete place', danger: true });
+    const ok = await confirm({ title: `Delete ${place.name}?`, body: 'You Can Add It Again Later.', confirm_label: 'Delete Place', danger: true });
     if (!ok) return;
     try {
       await api.del(`/me/places/${place.id}`);
       if (origin.start?.kind === 'saved_place' && origin.start.id === place.id) origin.set_start(null);
-      toast.success('Place deleted.');
+      toast.success('Place Deleted.');
       state.reload();
     } catch (caught) {
       toast.error(error_message(caught));
@@ -98,9 +98,9 @@ export function PlacesPage() {
   return (
     <div className="page page_narrow_ish">
       <div className="page_head">
-        <h1>Saved places</h1>
+        <h1>Saved Places</h1>
         <Button variant="primary" icon="plus" onClick={open_new}>
-          Add place
+          Add Place
         </Button>
       </div>
 
@@ -109,7 +109,7 @@ export function PlacesPage() {
       ) : state.error ? (
         <ErrorState error={state.error} on_retry={state.reload} />
       ) : places.length === 0 ? (
-        <EmptyState icon="pin" title="No saved places" body="Save home, school or work so routes can start there with one tap." action={<Button onClick={open_new}>Add a place</Button>} />
+        <EmptyState icon="pin" title="No Saved Places" body="Save Home, School or Work so Routes Can Start There With One Tap." action={<Button onClick={open_new}>Add a Place</Button>} />
       ) : (
         <ul className="place_list">
           {places.map((place) => (
@@ -117,7 +117,7 @@ export function PlacesPage() {
               <Icon name={ICONS[place.label]} />
               <div className="alert_body">
                 <strong>{place.name}</strong>
-                <span className="muted">{place.label === 'custom' ? 'Custom place' : place.label[0].toUpperCase() + place.label.slice(1)}</span>
+                <span className="muted">{place.label === 'custom' ? 'Custom Place' : place.label[0].toUpperCase() + place.label.slice(1)}</span>
               </div>
               <Button
                 small
@@ -126,7 +126,7 @@ export function PlacesPage() {
                   toast.success(`Start set to ${place.name}.`);
                 }}
               >
-                Use as start
+                Use as Start
               </Button>
               <IconButton icon="edit" label={`Edit ${place.name}`} onClick={() => open_edit(place)} />
               <IconButton icon="trash" label={`Delete ${place.name}`} onClick={() => remove(place)} />
@@ -137,14 +137,14 @@ export function PlacesPage() {
 
       <Modal
         open={draft !== null}
-        title={draft?.id === null ? 'Add a place' : 'Edit place'}
+        title={draft?.id === null ? 'Add a Place' : 'Edit Place'}
         on_close={() => set_draft(null)}
         wide
         footer={
           <>
             <Button onClick={() => set_draft(null)}>Cancel</Button>
             <Button variant="primary" loading={saving} onClick={save}>
-              Save place
+              Save Place
             </Button>
           </>
         }
@@ -160,13 +160,13 @@ export function PlacesPage() {
             <TextField label="Name" value={draft.name} maxLength={80} onChange={(event) => set_draft({ ...draft, name: event.target.value })} error={errors.name} />
             <div className="row">
               <Button icon="locate" onClick={locate_draft}>
-                Use my location
+                Use My Location
               </Button>
-              <span className="muted">or tap the map</span>
+              <span className="muted">Or Tap the Map</span>
             </div>
             <div className="picker_map">
               {graph.data ? (
-                <MapSurface graph={graph.data} label="Place location" pin_marker={draft.point ? { ...draft.point, label: 'Place' } : null} on_map_click={(lat, lng) => set_draft((current) => (current ? { ...current, point: { lat, lng } } : current))} />
+                <MapSurface graph={graph.data} label="Place Location" pin_marker={draft.point ? { ...draft.point, label: 'Place' } : null} on_map_click={(lat, lng) => set_draft((current) => (current ? { ...current, point: { lat, lng } } : current))} />
               ) : (
                 <SkeletonRows count={1} height="100%" />
               )}

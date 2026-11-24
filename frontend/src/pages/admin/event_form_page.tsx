@@ -107,7 +107,7 @@ export function EventFormPage() {
     try {
       const result = await api.get<{ node: { id: number; name: string; lat: number; lng: number }; distance_m: number }>('/graph/snap', { lat, lng });
       patch({ node_id: result.node.id, lat: result.node.lat, lng: result.node.lng });
-      set_snap_note(`Pinned to ${result.node.name}, ${Math.round(result.distance_m)} m from where you tapped.`);
+      set_snap_note(`Pinned to ${result.node.name}, ${Math.round(result.distance_m)} m From Where You Tapped.`);
       set_errors((current) => ({ ...current, node_id: '' }));
     } catch (caught) {
       toast.error(error_message(caught));
@@ -133,18 +133,18 @@ export function EventFormPage() {
     const problems: Record<string, string> = {};
     const start = from_local_input(form.start_at);
     const end = from_local_input(form.end_at);
-    if (!form.title.trim() || form.title.trim().length < 3) problems.title = 'Enter a title of at least 3 characters.';
-    if (!form.category_id) problems.category_id = 'Choose a category.';
-    if (!form.venue_name.trim()) problems.venue_name = 'Enter the venue name.';
-    if (form.node_id === null || form.lat === null || form.lng === null) problems.node_id = 'Tap the map to pin the venue.';
-    if (!start) problems.start_at = 'Choose a start time.';
-    if (!end) problems.end_at = 'Choose an end time.';
-    else if (start && end <= start) problems.end_at = 'The end must be after the start.';
+    if (!form.title.trim() || form.title.trim().length < 3) problems.title = 'Enter a Title of at Least 3 Characters.';
+    if (!form.category_id) problems.category_id = 'Choose a Category.';
+    if (!form.venue_name.trim()) problems.venue_name = 'Enter the Venue Name.';
+    if (form.node_id === null || form.lat === null || form.lng === null) problems.node_id = 'Tap the Map to Pin the Venue.';
+    if (!start) problems.start_at = 'Choose a Start Time.';
+    if (!end) problems.end_at = 'Choose an End Time.';
+    else if (start && end <= start) problems.end_at = 'The End Must Be After the Start.';
     const price = Number(form.price || 0);
-    if (!Number.isFinite(price) || price < 0) problems.price = 'Enter a price of 0 or more.';
-    if (!form.is_free && price === 0) problems.price = 'Enter a price, or mark the event as free.';
+    if (!Number.isFinite(price) || price < 0) problems.price = 'Enter a Price of 0 or More.';
+    if (!form.is_free && price === 0) problems.price = 'Enter a Price, or Mark the Event as Free.';
     const capacity = form.capacity.trim() === '' ? null : Number(form.capacity);
-    if (capacity !== null && (!Number.isInteger(capacity) || capacity < 1)) problems.capacity = 'Use a whole number of 1 or more, or leave it empty.';
+    if (capacity !== null && (!Number.isInteger(capacity) || capacity < 1)) problems.capacity = 'Use a Whole Number of 1 or More, or Leave It Empty.';
     const tags = form.tags.split(',').map((tag) => tag.trim()).filter(Boolean);
     return {
       problems,
@@ -177,25 +177,25 @@ export function EventFormPage() {
     const { body, problems } = build_body();
     set_errors(problems);
     if (Object.keys(problems).length > 0) {
-      toast.error('Fix the highlighted fields and try again.');
+      toast.error('Fix the Highlighted Fields and Try Again.');
       return;
     }
     set_saving(mode);
     try {
       if (editing_id === null) {
         const created = await api.post<{ event: { id: number } }>('/admin/events', { ...body, status: mode === 'published' ? 'published' : 'draft' });
-        toast.success(mode === 'published' ? 'Event published.' : 'Draft saved.');
+        toast.success(mode === 'published' ? 'Event Published.' : 'Draft Saved.');
         navigate(`/admin/events/${created.event.id}`, { replace: true });
       } else {
         await api.patch(`/admin/events/${editing_id}`, body);
-        toast.success('Changes saved. People who joined or saved this event were notified.');
+        toast.success('Changes Saved. People Who Joined or Saved This Event Were Notified.');
         detail.reload();
       }
     } catch (caught) {
       const fields = field_errors(caught);
       if (Object.keys(fields).length > 0) {
         set_errors(fields);
-        toast.error('Fix the highlighted fields and try again.');
+        toast.error('Fix the Highlighted Fields and Try Again.');
       } else toast.error(error_message(caught));
     } finally {
       set_saving(null);
@@ -205,15 +205,15 @@ export function EventFormPage() {
   const change_status = async (action: 'publish' | 'cancel') => {
     if (editing_id === null) return;
     const ok = await confirm({
-      title: action === 'publish' ? 'Publish this event?' : 'Cancel this event?',
-      body: action === 'publish' ? 'It becomes visible to everyone.' : 'People who joined or saved it will be notified.',
-      confirm_label: action === 'publish' ? 'Publish' : 'Cancel event',
+      title: action === 'publish' ? 'Publish This Event?' : 'Cancel This Event?',
+      body: action === 'publish' ? 'It Becomes Visible to Everyone.' : 'People Who Joined or Saved It Will Be Notified.',
+      confirm_label: action === 'publish' ? 'Publish' : 'Cancel Event',
       danger: action === 'cancel',
     });
     if (!ok) return;
     try {
       await api.post(`/admin/events/${editing_id}/${action}`);
-      toast.success(action === 'publish' ? 'Event published.' : 'Event cancelled.');
+      toast.success(action === 'publish' ? 'Event Published.' : 'Event Cancelled.');
       detail.reload();
     } catch (caught) {
       toast.error(error_message(caught));
@@ -221,11 +221,11 @@ export function EventFormPage() {
   };
 
   const remove = async () => {
-    const ok = await confirm({ title: 'Delete this event?', body: 'It disappears from the app. This cannot be undone here.', confirm_label: 'Delete event', danger: true });
+    const ok = await confirm({ title: 'Delete This Event?', body: 'It Disappears From the App. This Cannot Be Undone Here.', confirm_label: 'Delete Event', danger: true });
     if (!ok) return;
     try {
       await api.del(`/admin/events/${editing_id}`);
-      toast.success('Event deleted.');
+      toast.success('Event Deleted.');
       navigate('/admin/events', { replace: true });
     } catch (caught) {
       toast.error(error_message(caught));
@@ -233,7 +233,7 @@ export function EventFormPage() {
   };
 
   if (editing_id !== null && detail.loading && !detail.data) return <SkeletonRows count={5} height="4rem" />;
-  if (editing_id !== null && detail.error && !detail.data) return <ErrorState error={detail.error} on_retry={detail.reload} title="Could not load this event" />;
+  if (editing_id !== null && detail.error && !detail.data) return <ErrorState error={detail.error} on_retry={detail.reload} title="Could Not Load This Event" />;
 
   const event = detail.data?.event;
   const pin = form.lat !== null && form.lng !== null ? { lat: form.lat, lng: form.lng, label: 'Venue' } : null;
@@ -241,10 +241,10 @@ export function EventFormPage() {
   return (
     <form className="admin_section stack" onSubmit={(e) => save(editing_id === null ? 'draft' : 'save', e)} noValidate>
       <div className="page_head">
-        <h1>{editing_id === null ? 'New event' : 'Edit event'}</h1>
+        <h1>{editing_id === null ? 'New Event' : 'Edit Event'}</h1>
         {event ? <span className={`badge ${event.status === 'published' ? 'badge_success' : event.status === 'cancelled' ? 'badge_error' : ''}`}>{STATUS_LABEL[event.status]}</span> : null}
         <Link to="/admin/events" className="btn btn_quiet">
-          Back to events
+          Back to Events
         </Link>
       </div>
 
@@ -252,7 +252,7 @@ export function EventFormPage() {
         <div className="stack">
           <TextField label="Title" value={form.title} maxLength={120} onChange={(e) => patch({ title: e.target.value })} error={errors.title} />
           <SelectField label="Category" value={form.category_id} onChange={(e) => patch({ category_id: e.target.value })} error={errors.category_id}>
-            <option value="">Choose a category</option>
+            <option value="">Choose a Category</option>
             {(categories.data ?? []).map((item) => (
               <option key={item.id} value={item.id}>
                 {item.name}
@@ -264,20 +264,20 @@ export function EventFormPage() {
             <TextField label="Starts" type="datetime-local" value={form.start_at} onChange={(e) => patch({ start_at: e.target.value })} error={errors.start_at} />
             <TextField label="Ends" type="datetime-local" value={form.end_at} onChange={(e) => patch({ end_at: e.target.value })} error={errors.end_at} />
           </div>
-          <Switch label="Free event" checked={form.is_free} onChange={(e) => patch({ is_free: e.target.checked, price: e.target.checked ? '0' : form.price })} />
+          <Switch label="Free Event" checked={form.is_free} onChange={(e) => patch({ is_free: e.target.checked, price: e.target.checked ? '0' : form.price })} />
           <div className="grid_2">
             {!form.is_free ? <TextField label="Price (PHP)" type="number" min={0} step="1" inputMode="decimal" value={form.price} onChange={(e) => patch({ price: e.target.value })} error={errors.price} /> : null}
-            <TextField label="Capacity" type="number" min={1} inputMode="numeric" value={form.capacity} onChange={(e) => patch({ capacity: e.target.value })} error={errors.capacity} hint="Leave empty for open attendance." />
+            <TextField label="Capacity" type="number" min={1} inputMode="numeric" value={form.capacity} onChange={(e) => patch({ capacity: e.target.value })} error={errors.capacity} hint="Leave Empty for Open Attendance." />
           </div>
-          <TextField label="Tags" value={form.tags} onChange={(e) => patch({ tags: e.target.value })} hint="Separate with commas." error={errors.tags} />
+          <TextField label="Tags" value={form.tags} onChange={(e) => patch({ tags: e.target.value })} hint="Separate With Commas." error={errors.tags} />
         </div>
 
         <div className="stack">
-          <TextField label="Venue name" value={form.venue_name} maxLength={120} onChange={(e) => patch({ venue_name: e.target.value })} error={errors.venue_name} />
+          <TextField label="Venue Name" value={form.venue_name} maxLength={120} onChange={(e) => patch({ venue_name: e.target.value })} error={errors.venue_name} />
           <TextField label="Address" value={form.address} maxLength={200} onChange={(e) => patch({ address: e.target.value })} error={errors.address} />
-          <p className="muted">Tap the map to pin the venue. The pin snaps to the nearest place on the road network so routes can reach it.</p>
+          <p className="muted">Tap the Map to Pin the Venue. The Pin Snaps to the Nearest Place on the Road Network so Routes Can Reach It.</p>
           <div className="picker_map picker_map_tall">
-            {graph.data ? <MapSurface graph={graph.data} label="Venue location" overlay pin_marker={pin} on_map_click={pick_location} /> : <SkeletonRows count={1} height="100%" />}
+            {graph.data ? <MapSurface graph={graph.data} label="Venue Location" overlay pin_marker={pin} on_map_click={pick_location} /> : <SkeletonRows count={1} height="100%" />}
           </div>
           {snap_note ? (
             <p className="muted" role="status">
@@ -294,11 +294,11 @@ export function EventFormPage() {
             {form.image_url ? <img src={form.image_url} alt="" className="image_preview" /> : null}
             <input ref={file_ref} type="file" accept="image/png,image/jpeg,image/gif,image/webp" className="sr_only" id="event_image" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
             <Button icon="upload" loading={uploading} onClick={() => file_ref.current?.click()}>
-              {form.image_url ? 'Replace image' : 'Upload image'}
+              {form.image_url ? 'Replace Image' : 'Upload Image'}
             </Button>
             {form.image_url ? (
               <Button variant="quiet" onClick={() => patch({ image_url: '' })}>
-                Remove image
+                Remove Image
               </Button>
             ) : null}
           </div>
@@ -312,7 +312,7 @@ export function EventFormPage() {
         {editing_id === null ? (
           <>
             <Button type="submit" loading={saving === 'draft'}>
-              Save as draft
+              Save as Draft
             </Button>
             <Button variant="primary" loading={saving === 'published'} onClick={() => save('published')}>
               Publish
@@ -321,10 +321,10 @@ export function EventFormPage() {
         ) : (
           <>
             <Button variant="primary" type="submit" loading={saving === 'save'}>
-              Save changes
+              Save Changes
             </Button>
             {event?.status !== 'published' && event?.status !== 'cancelled' ? <Button onClick={() => change_status('publish')}>Publish</Button> : null}
-            {event?.status === 'published' ? <Button onClick={() => change_status('cancel')}>Cancel event</Button> : null}
+            {event?.status === 'published' ? <Button onClick={() => change_status('cancel')}>Cancel Event</Button> : null}
             <Button variant="danger" onClick={remove}>
               Delete
             </Button>
@@ -334,10 +334,10 @@ export function EventFormPage() {
 
       {detail.data ? (
         <>
-          <section className="stack" aria-label="Sign ups">
-            <h2>Sign ups ({detail.data.rsvps.length})</h2>
+          <section className="stack" aria-label="Sign Ups">
+            <h2>Sign Ups ({detail.data.rsvps.length})</h2>
             {detail.data.rsvps.length === 0 ? (
-              <p className="muted">Nobody has joined yet.</p>
+              <p className="muted">Nobody Has Joined Yet.</p>
             ) : (
               <div className="table_wrap">
                 <table className="table">

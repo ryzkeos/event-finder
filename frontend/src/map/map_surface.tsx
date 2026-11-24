@@ -137,7 +137,7 @@ export function MapSurface(props: MapSurfaceProps) {
       <div className="surface_tools">
       {regions.length > 1 ? (
         <SelectField label="Area" field_class="field_compact" value={area?.name ?? ''} onChange={(event) => set_area({ name: event.target.value, key: `area:${event.target.value}:${Date.now()}` })}>
-          <option value="">All areas</option>
+          <option value="">All Areas</option>
           {regions.map((name) => (
             <option key={name} value={name}>
               {name}
@@ -145,7 +145,7 @@ export function MapSurface(props: MapSurfaceProps) {
           ))}
         </SelectField>
       ) : null}
-      <div className="surface_switch segmented" role="group" aria-label="Map style">
+      <div className="surface_switch segmented" role="group" aria-label="Map Style">
         <button type="button" aria-pressed={!show_graph} onClick={() => { set_tiles_failed(false); set_map_key((value) => value + 1); choose('map'); }}>
           <Icon name="map" /> Map
         </button>
@@ -158,9 +158,9 @@ export function MapSurface(props: MapSurfaceProps) {
       {tiles_failed ? (
         <div className="surface_notice" role="status">
           <Icon name="info" />
-          <span>Map tiles did not load, so you are seeing the graph view. Everything still works.</span>
+          <span>Map Tiles Did Not Load, so You Are Seeing the Graph View. Everything Still Works.</span>
           <Button small onClick={() => { set_tiles_failed(false); set_map_key((value) => value + 1); choose('map'); }}>
-            Try map again
+            Try Map Again
           </Button>
         </div>
       ) : null}
