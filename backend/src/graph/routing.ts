@@ -354,6 +354,14 @@ export function reachable_within(start_id: number, minutes: number, options: Rou
     .sort((a, b) => a.time_s - b.time_s || a.node_id - b.node_id);
 }
 
+export function travel_time_map(start_id: number, options: RouteOptions): Map<number, number> {
+  const resolved = resolve_options(options);
+  require_node(start_id);
+
+  const { dist } = run_search(start_id, null, { mode: resolved.mode, multiplier: resolved.multiplier }, false);
+  return new Map([...dist.entries()].map(([node_id, time_s]) => [node_id, Math.round(time_s)]));
+}
+
 export interface MultiStopEvent {
   event_id: number;
   node_id: number;

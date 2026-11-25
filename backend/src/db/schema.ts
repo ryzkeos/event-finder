@@ -131,6 +131,7 @@ CREATE TABLE IF NOT EXISTS saved_place (
   node_id INTEGER REFERENCES node(id) ON DELETE SET NULL
 );
 CREATE INDEX IF NOT EXISTS idx_saved_place_user ON saved_place(user_id);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_saved_place_label ON saved_place(user_id, label) WHERE label <> 'custom';
 
 CREATE TABLE IF NOT EXISTS notification (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -142,6 +143,7 @@ CREATE TABLE IF NOT EXISTS notification (
   event_id INTEGER REFERENCES event(id) ON DELETE CASCADE
 );
 CREATE INDEX IF NOT EXISTS idx_notification_user_read ON notification(user_id, read);
+CREATE INDEX IF NOT EXISTS idx_notification_event_type ON notification(user_id, event_id, type);
 
 CREATE TABLE IF NOT EXISTS audit_log (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
