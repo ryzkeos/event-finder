@@ -58,7 +58,6 @@ export function AppShell() {
         <NavLink to="/" className="brand" aria-label="Event Horizon Home">
           <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
             <circle cx="16" cy="16" r="10" fill="none" stroke="var(--line-1)" strokeWidth="3" />
-            <path d="M2 16 H30" stroke="var(--color-text)" strokeWidth="2.4" strokeLinecap="round" />
             <circle cx="16" cy="16" r="3" fill="var(--color-bg)" stroke="var(--line-3)" strokeWidth="2" />
           </svg>
           <span>Event Horizon</span>
