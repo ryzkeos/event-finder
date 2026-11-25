@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { Marquee } from '../../components/ui/marquee';
 import { api } from '../../api/client';
 import type { Dashboard } from '../../api/types';
 import { use_async } from '../../api/use_async';
@@ -27,9 +28,11 @@ export function DashboardPage() {
     <div className="stack admin_section">
       <div className="page_head">
         <h1>Dashboard</h1>
-        <Link to="/admin/events/new" className="btn btn_primary">
-          New Event
-        </Link>
+        <div className="page_actions">
+          <Link to="/admin/events/new" className="btn btn_primary">
+            New Event
+          </Link>
+        </div>
       </div>
       <div className="stat_grid">
         <Stat label="Events" value={data.events.total} note={`${data.events.draft} ${data.events.draft === 1 ? 'Draft' : 'Drafts'}`} />
@@ -69,20 +72,18 @@ export function DashboardPage() {
                   <th className="num">Going</th>
                   <th className="num">Capacity</th>
                   <th className="num">Waitlist</th>
-                  <th>Rating</th>
+                  <th className="col_center">Rating</th>
                 </tr>
               </thead>
               <tbody>
                 {data.per_event.map((row) => (
                   <tr key={row.event_id}>
-                    <td className="cell_truncate" title={row.title}>
-                      <Link to={`/admin/events/${row.event_id}`}>{row.title}</Link>
-                    </td>
+                    <td className="cell_truncate" title={row.title}><Marquee><Link to={`/admin/events/${row.event_id}`}>{row.title}</Link></Marquee></td>
                     <td>{format_datetime(row.start_at)}</td>
                     <td className="num">{row.going_count}</td>
                     <td className="num">{row.capacity ?? 'Open'}</td>
                     <td className="num">{row.waitlist_count}</td>
-                    <td>{row.rating_avg !== null ? <Stars value={row.rating_avg} label={`${row.rating_avg} of 5 from ${row.rating_count}`} /> : 'None'}</td>
+                    <td className="col_center">{row.rating_avg !== null ? <Stars value={row.rating_avg} label={`${row.rating_avg} of 5 from ${row.rating_count}`} /> : 'None'}</td>
                   </tr>
                 ))}
               </tbody>

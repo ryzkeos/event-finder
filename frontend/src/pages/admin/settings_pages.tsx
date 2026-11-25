@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Marquee } from '../../components/ui/marquee';
 import { api, error_message, field_errors } from '../../api/client';
 import type { AdminCategory, TrafficRule } from '../../api/types';
 import { use_async } from '../../api/use_async';
@@ -77,9 +78,11 @@ export function TrafficPage() {
     <div className="stack admin_section">
       <div className="page_head">
         <h1>Traffic Rules</h1>
-        <Button variant="primary" icon="plus" onClick={() => open()}>
-          Add Rule
-        </Button>
+        <div className="page_actions">
+          <Button variant="primary" icon="plus" onClick={() => open()}>
+            Add Rule
+          </Button>
+        </div>
       </div>
       <p className="muted">A multiplier slows driving in a time window. 1.5 means trips take 50 percent longer. Times use the Manila time zone.</p>
       {state.loading && !state.data ? (
@@ -97,9 +100,7 @@ export function TrafficPage() {
                 <th>From</th>
                 <th>To</th>
                 <th className="num">Multiplier</th>
-                <th>
-                  <span className="sr_only">Actions</span>
-                </th>
+                <th className="col_actions">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -109,7 +110,7 @@ export function TrafficPage() {
                   <td>{hour_label(rule.start_hour)}</td>
                   <td>{rule.end_hour === 24 ? '24:00' : hour_label(rule.end_hour)}</td>
                   <td className="num">x{rule.multiplier}</td>
-                  <td className="row">
+                  <td className="col_actions">
                     <IconButton icon="edit" label="Edit Rule" onClick={() => open(rule)} />
                     <IconButton icon="trash" label="Delete Rule" onClick={() => remove(rule)} />
                   </td>
@@ -193,9 +194,11 @@ export function CategoriesPage() {
     <div className="stack admin_section">
       <div className="page_head">
         <h1>Categories</h1>
-        <Button variant="primary" icon="plus" onClick={() => { set_errors({}); set_draft({ id: null, name: '', icon: 'tag' }); }}>
-          Add Category
-        </Button>
+        <div className="page_actions">
+          <Button variant="primary" icon="plus" onClick={() => { set_errors({}); set_draft({ id: null, name: '', icon: 'tag' }); }}>
+            Add Category
+          </Button>
+        </div>
       </div>
       {state.loading && !state.data ? (
         <SkeletonRows count={4} height="3rem" />
@@ -207,11 +210,9 @@ export function CategoriesPage() {
             <thead>
               <tr>
                 <th>Name</th>
-                <th>Icon</th>
+                <th className="col_center">Icon</th>
                 <th className="num">Events</th>
-                <th>
-                  <span className="sr_only">Actions</span>
-                </th>
+                <th className="col_actions">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -220,9 +221,9 @@ export function CategoriesPage() {
                   <td>
                     <span className="line_dot" style={{ background: line_color(category.id) }} aria-hidden="true" /> {category.name}
                   </td>
-                  <td>{category.icon}</td>
+                  <td className="col_center">{category.icon}</td>
                   <td className="num">{category.event_count}</td>
-                  <td className="row">
+                  <td className="col_actions">
                     <IconButton icon="edit" label={`Edit ${category.name}`} onClick={() => { set_errors({}); set_draft({ id: category.id, name: category.name, icon: category.icon }); }} />
                     <IconButton icon="trash" label={`Delete ${category.name}`} onClick={() => remove(category)} />
                   </td>

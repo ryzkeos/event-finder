@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Marquee } from '../../components/ui/marquee';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, error_message, field_errors } from '../../api/client';
 import { use_categories, use_graph } from '../../api/data';
@@ -345,17 +346,17 @@ export function EventFormPage() {
                     <tr>
                       <th>Name</th>
                       <th>Email</th>
-                      <th>Status</th>
-                      <th>Joined</th>
+                      <th className="col_center">Status</th>
+                      <th className="col_center">Joined</th>
                     </tr>
                   </thead>
                   <tbody>
                     {detail.data.rsvps.map((row) => (
                       <tr key={row.id}>
-                        <td className="cell_truncate" title={row.user_name}>{row.user_name}</td>
-                        <td className="cell_truncate" title={row.user_email}>{row.user_email}</td>
-                        <td>{row.status === 'going' ? 'Going' : 'Waitlisted'}</td>
-                        <td>{format_datetime(row.created_at)}</td>
+                        <td className="cell_truncate" title={row.user_name}><Marquee>{row.user_name}</Marquee></td>
+                        <td className="cell_truncate" title={row.user_email}><Marquee>{row.user_email}</Marquee></td>
+                        <td className="col_center">{row.status === 'going' ? 'Going' : 'Waitlisted'}</td>
+                        <td className="col_center">{format_datetime(row.created_at)}</td>
                       </tr>
                     ))}
                   </tbody>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Marquee } from '../../components/ui/marquee';
 import { style_text } from '../../lib/text_style';
 import { Link } from 'react-router-dom';
 import { api, download_csv, error_message } from '../../api/client';
@@ -87,8 +88,8 @@ export function EventsPage() {
     }
   };
 
-  const Head = ({ id, label, num }: { id: SortKey; label: string; num?: boolean }) => (
-    <th className={num ? 'num' : undefined} aria-sort={sort === id ? (dir === 'asc' ? 'ascending' : 'descending') : 'none'}>
+  const Head = ({ id, label, num, left }: { id: SortKey; label: string; num?: boolean; left?: boolean }) => (
+    <th className={num ? 'num' : left ? 'col_left' : undefined} aria-sort={sort === id ? (dir === 'asc' ? 'ascending' : 'descending') : 'none'}>
       <button type="button" className="sort_btn" onClick={() => toggle_sort(id)}>
         {label}
         {sort === id ? <Icon name={dir === 'asc' ? 'arrow_up' : 'arrow_down'} size={14} /> : null}
@@ -100,12 +101,14 @@ export function EventsPage() {
     <div className="stack admin_section">
       <div className="page_head">
         <h1>Events</h1>
-        <Button icon="download" onClick={export_csv}>
-          Export CSV
-        </Button>
-        <Link to="/admin/events/new" className="btn btn_primary">
-          New Event
-        </Link>
+        <div className="page_actions">
+          <Button icon="download" onClick={export_csv}>
+            Export CSV
+          </Button>
+          <Link to="/admin/events/new" className="btn btn_primary">
+            New Event
+          </Link>
+        </div>
       </div>
 
       <div className="filter_bar">
@@ -137,7 +140,7 @@ export function EventsPage() {
 
       {selected.length > 0 ? (
         <div className="bulk_bar" role="region" aria-label="Bulk Actions">
-          <strong>{selected.length} Selected</strong>
+          <strong className="bulk_count">{selected.length} Selected</strong>
           <Button small loading={busy} onClick={() => bulk('publish')}>
             Publish
           </Button>
@@ -165,43 +168,43 @@ export function EventsPage() {
             <table className="table">
               <thead>
                 <tr>
-                  <th>
+                  <th className="col_center">
                     <CheckBox
                       label={<span className="sr_only">Select All Events on This Page</span>}
                       checked={all_selected}
                       onChange={() => set_selected(all_selected ? selected.filter((id) => !items.some((item) => item.id === id)) : [...new Set([...selected, ...items.map((item) => item.id)])])}
                     />
                   </th>
-                  <Head id="title" label="Title" />
+                  <Head id="title" label="Title" left />
                   <Head id="start_at" label="Starts" />
                   <Head id="status" label="Status" />
                   <Head id="price" label="Price" num />
                   <Head id="going_count" label="Going" num />
                   <Head id="rating_avg" label="Rating" num />
-                  <th>
-                    <span className="sr_only">Actions</span>
-                  </th>
+                  <th className="col_actions">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {items.map((item) => (
                   <tr key={item.id}>
-                    <td>
+                    <td className="col_center">
                       <CheckBox
                         label={<span className="sr_only">Select {item.title}</span>}
                         checked={selected.includes(item.id)}
                         onChange={() => set_selected(selected.includes(item.id) ? selected.filter((id) => id !== item.id) : [...selected, item.id])}
                       />
                     </td>
-                    <td className="cell_truncate" title={item.title}>
-                      <Link to={`/admin/events/${item.id}`}>{item.title}</Link>
-                      <br />
-                      <span className="muted">{item.category.name}</span>
+                    <td className="cell_truncate col_left" title={item.title}>
+                      <Marquee>
+                        <Link to={`/admin/events/${item.id}`}>{item.title}</Link>
+                        <span className="muted">{`, ${item.category.name}`}</span>
+                      </Marquee>
                     </td>
                     <td>
-                      {format_datetime(item.start_at)}
-                      <br />
-                      <span className="muted">{PHASE_LABEL[item.phase]}</span>
+                      <Marquee>
+                        {format_datetime(item.start_at)}
+                        <span className="muted">{`, ${PHASE_LABEL[item.phase]}`}</span>
+                      </Marquee>
                     </td>
                     <td>
                       <span className={`badge ${STATUS_BADGE[item.status]}`}>{STATUS_LABEL[item.status]}</span>
@@ -212,7 +215,7 @@ export function EventsPage() {
                       {item.capacity !== null ? ` / ${item.capacity}` : ''}
                     </td>
                     <td className="num">{item.rating_avg !== null ? item.rating_avg.toFixed(1) : 'None'}</td>
-                    <td>
+                    <td className="col_actions">
                       <Link to={`/admin/events/${item.id}`} className="icon_btn" aria-label={`Edit ${item.title}`}>
                         <Icon name="edit" />
                       </Link>
