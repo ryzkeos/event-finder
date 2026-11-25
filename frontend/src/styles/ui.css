@@ -462,10 +462,20 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-3);
-  padding: var(--space-8, 3rem) var(--space-4);
-  max-width: 28rem;
-  margin-inline: auto;
+  padding: var(--space-8) var(--space-5);
+  width: 100%;
+  max-width: 34rem;
+  min-height: min(22rem, 55vh);
+  margin: var(--space-6) auto;
   text-align: center;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-lg, 1rem);
+  background: color-mix(in srgb, var(--color-surface) 55%, transparent);
+}
+
+.state_box p {
+  max-width: 28rem;
+  margin: 0;
 }
 
 .state_box h3 {
@@ -480,6 +490,7 @@
   border-radius: 50%;
   background: var(--color-surface-raised);
   border: var(--border-width) solid var(--color-border);
+  box-shadow: 0 0 0 0.6rem color-mix(in srgb, var(--color-primary) 10%, transparent);
 }
 
 .state_box_icon svg {

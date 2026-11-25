@@ -533,6 +533,7 @@
 }
 
 .details {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -577,7 +578,27 @@
 }
 
 .details_actions {
+  display: flex;
+  flex-wrap: nowrap;
   gap: var(--space-2);
+}
+
+.details_actions .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-inline: var(--space-2);
+}
+
+.btn_label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@container (max-width: 24rem) {
+  .details_actions .btn_label {
+    display: none;
+  }
 }
 
 .facts {
@@ -593,6 +614,46 @@
 
 .facts dd {
   margin: 0;
+  min-width: 0;
+}
+
+.marquee {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.marquee_text {
+  display: inline-block;
+}
+
+.marquee[data-overflow='true'] .marquee_text {
+  animation: marquee_slide var(--marquee_time, 8s) ease-in-out infinite;
+}
+
+@keyframes marquee_slide {
+  0%,
+  18% {
+    transform: translateX(0);
+  }
+  45%,
+  63% {
+    transform: translateX(calc(-1 * var(--marquee_shift)));
+  }
+  90%,
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    white-space: normal;
+  }
+
+  .marquee[data-overflow='true'] .marquee_text {
+    animation: none;
+  }
 }
 
 .badge_line {
