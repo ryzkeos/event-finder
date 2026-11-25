@@ -48,7 +48,7 @@ export function RoutesSection({ event, mode, on_mode, on_routes, on_pick_start }
     <section className="routes" aria-label="Routes">
       <div className="row routes_head">
         <h3>Getting There</h3>
-        <div className="segmented" role="group" aria-label="Travel Mode">
+        <div className="segmented segmented_full" role="group" aria-label="Travel Mode">
           {MODES.map((item) => (
             <button key={item} type="button" aria-pressed={mode === item} onClick={() => on_mode(item)}>
               <Icon name={item === 'drive' ? 'car' : item} /> {MODE_LABEL[item]}
@@ -60,7 +60,7 @@ export function RoutesSection({ event, mode, on_mode, on_routes, on_pick_start }
       {closed ? (
         <p className="muted">{event.phase === 'ended' ? 'This Event Has Ended, so There Is No Route to Plan.' : 'This Event Was Cancelled, so There Is No Route to Plan.'}</p>
       ) : !params ? (
-        <div className="state_inline">
+        <div className="state_inline state_inline_center">
           <p>Set Where You Are Starting From to See Routes and When to Leave.</p>
           <Button icon="locate" onClick={on_pick_start}>
             Set Start

@@ -6,6 +6,7 @@ import { use_async } from '../api/use_async';
 import { Button, IconButton } from '../components/ui/button';
 import { SelectField, TextField } from '../components/ui/fields';
 import { Icon } from '../components/ui/icon';
+import { Marquee } from '../components/ui/marquee';
 import { Modal, use_confirm } from '../components/ui/modal';
 import { EmptyState, ErrorState, SkeletonRows } from '../components/ui/states';
 import { MapSurface } from '../map/map_surface';
@@ -114,19 +115,27 @@ export function PlacesPage() {
         <ul className="place_list">
           {places.map((place) => (
             <li key={place.id}>
-              <Icon name={ICONS[place.label]} />
-              <div className="alert_body">
-                <strong>{place.name}</strong>
-                <span className="muted">{place.label === 'custom' ? 'Custom Place' : place.label[0].toUpperCase() + place.label.slice(1)}</span>
+              <span className="place_icon">
+                <Icon name={ICONS[place.label]} />
+              </span>
+              <div className="place_body">
+                <strong>
+                  <Marquee>{place.name}</Marquee>
+                </strong>
+                <span className="muted">
+                  <Marquee>{place.label === 'custom' ? 'Custom Place' : place.label[0].toUpperCase() + place.label.slice(1)}</Marquee>
+                </span>
               </div>
               <Button
                 small
+                icon="pin"
+                aria-label={`Use ${place.name} as Start`}
                 onClick={() => {
                   origin.set_start({ kind: 'saved_place', id: place.id, label: place.name });
                   toast.success(`Start set to ${place.name}.`);
                 }}
               >
-                Use as Start
+                <span className="btn_label">Use as Start</span>
               </Button>
               <IconButton icon="edit" label={`Edit ${place.name}`} onClick={() => open_edit(place)} />
               <IconButton icon="trash" label={`Delete ${place.name}`} onClick={() => remove(place)} />
