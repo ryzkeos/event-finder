@@ -1,0 +1,94 @@
+:root {
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.75rem;
+  --leading-normal: 1.5;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  --radius-sm: 0.375rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.25rem;
+  --border-width: 1px;
+  --focus-ring-width: 2px;
+  --touch-target: 2.75rem;
+
+  --color-bg: #f7f7f8;
+  --color-surface: #ffffff;
+  --color-surface-raised: #ffffff;
+  --color-text: #111113;
+  --color-text-muted: #5b5b63;
+  --color-border: #d9d9de;
+  --color-primary: #2f4bff;
+  --color-primary-text: #ffffff;
+  --color-focus: #2f4bff;
+  --color-success: #12794a;
+  --color-warning: #8a5a00;
+  --color-error: #b3261e;
+  --color-info: #0b6cb0;
+  --color-graph-node: #5b5b63;
+  --color-graph-edge: #b8b8c0;
+  --color-graph-route: #2f4bff;
+  --color-graph-blocked: #b3261e;
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.08);
+  --shadow-md: 0 6px 20px rgb(0 0 0 / 0.12);
+}
+
+:root[data-theme='dark'] {
+  --color-bg: #050506;
+  --color-surface: #0d0d0f;
+  --color-surface-raised: #151518;
+  --color-text: #f2f2f4;
+  --color-text-muted: #a3a3ad;
+  --color-border: #2a2a30;
+  --color-primary: #7a8cff;
+  --color-primary-text: #050506;
+  --color-focus: #9aa8ff;
+  --color-success: #4cc38a;
+  --color-warning: #e0a526;
+  --color-error: #ff6b61;
+  --color-info: #5cb3f0;
+  --color-graph-node: #a3a3ad;
+  --color-graph-edge: #3a3a42;
+  --color-graph-route: #9aa8ff;
+  --color-graph-blocked: #ff6b61;
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5);
+  --shadow-md: 0 6px 20px rgb(0 0 0 / 0.6);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --color-bg: #050506;
+    --color-surface: #0d0d0f;
+    --color-surface-raised: #151518;
+    --color-text: #f2f2f4;
+    --color-text-muted: #a3a3ad;
+    --color-border: #2a2a30;
+    --color-primary: #7a8cff;
+    --color-primary-text: #050506;
+    --color-focus: #9aa8ff;
+    --color-success: #4cc38a;
+    --color-warning: #e0a526;
+    --color-error: #ff6b61;
+    --color-info: #5cb3f0;
+    --color-graph-node: #a3a3ad;
+    --color-graph-edge: #3a3a42;
+    --color-graph-route: #9aa8ff;
+    --color-graph-blocked: #ff6b61;
+
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5);
+    --shadow-md: 0 6px 20px rgb(0 0 0 / 0.6);
+  }
+}
