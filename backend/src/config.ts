@@ -21,11 +21,12 @@ const valid_timezone = z.string().refine((value) => {
 
 const env_schema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
-  PORT: z.coerce.number().int().min(1).max(65535).default(4000),
+  HOST: z.string().min(1).default('0.0.0.0'),
+  PORT: z.coerce.number().int().min(1).max(65535).default(4004),
   DATABASE_PATH: z.string().min(1).default('data/event_finder.sqlite'),
   UPLOAD_DIR: z.string().min(1).default('uploads'),
   MAX_UPLOAD_MB: z.coerce.number().positive().max(25).default(5),
-  CORS_ORIGINS: z.string().min(1).default('http://localhost:5173'),
+  CORS_ORIGINS: z.string().min(1).default('http://localhost:6004,http://127.0.0.1:6004'),
   COOKIE_SECURE: bool_flag,
   SESSION_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(7),
   BCRYPT_ROUNDS: z.coerce.number().int().min(10).max(15).default(12),
@@ -53,6 +54,7 @@ export const MAX_ROUTE_ALTERNATIVES = 3;
 
 export const config = {
   node_env: env.NODE_ENV,
+  host: env.HOST,
   port: env.PORT,
   database_path: path.resolve(backend_root, env.DATABASE_PATH),
   upload_dir: path.resolve(backend_root, env.UPLOAD_DIR),

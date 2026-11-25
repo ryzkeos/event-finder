@@ -24,8 +24,8 @@ const reminder_timer = setInterval(() => {
 }, 60 * 1000);
 reminder_timer.unref();
 
-const server = create_app().listen(config.port, () => {
-  console.log(`api listening on http://localhost:${config.port}`);
+const server = create_app().listen(config.port, config.host, () => {
+  console.log(`api listening on http://${config.host}:${config.port}`);
 });
 
 function shutdown() {
