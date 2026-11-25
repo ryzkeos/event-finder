@@ -762,8 +762,16 @@
   font-size: var(--text-sm);
 }
 
+.chip_group .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
 .chip {
   --line_color: var(--line-1);
+  flex: 1 1 auto;
+  justify-content: center;
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
