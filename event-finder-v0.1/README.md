@@ -39,19 +39,21 @@ The seed graph is a made-up town by default. To match the map tiles, export real
 
 ## Usage
 
-Backend (port 4000):
+Backend (port 4004, host 0.0.0.0):
 
 ```
 cd backend
 npm run dev
 ```
 
-Frontend (port 5173, proxies `/api` to the backend):
+Frontend (port 6004, host 0.0.0.0, proxies `/api` to the backend):
 
 ```
 cd frontend
 npm run dev
 ```
+
+To open the app from another device, use `http://<your ip>:6004` and add that address to `CORS_ORIGINS` in `backend/.env`.
 
 Backend scripts: `dev`, `build`, `start`, `typecheck`, `migrate`, `seed`, `seed:reset`.
 
