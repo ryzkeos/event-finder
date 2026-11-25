@@ -376,6 +376,16 @@
   background: var(--color-surface-sunken);
 }
 
+.segmented_full {
+  display: flex;
+  width: 100%;
+}
+
+.segmented_full button {
+  flex: 1;
+  justify-content: center;
+}
+
 .segmented button {
   display: inline-flex;
   align-items: center;
@@ -625,7 +635,7 @@
 .table th,
 .table td {
   padding: var(--space-3) var(--space-3);
-  text-align: left;
+  text-align: center;
   border-bottom: var(--border-width) solid var(--color-border);
   vertical-align: middle;
 }
@@ -647,15 +657,45 @@
   border-bottom: 0;
 }
 
-.table .num {
+.table th:first-child,
+.table td:first-child {
+  text-align: left;
+}
+
+.table th:last-child,
+.table td:last-child {
   text-align: right;
+}
+
+.table th.col_center,
+.table td.col_center,
+.table th.num,
+.table td.num {
+  text-align: center;
+}
+
+.table th.col_left,
+.table td.col_left {
+  text-align: left;
+}
+
+.table th.col_actions,
+.table td.col_actions {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.table td.col_actions > * {
+  vertical-align: middle;
+}
+
+.table .num {
   font-variant-numeric: tabular-nums;
 }
 
 .cell_truncate {
   max-width: 16rem;
   overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
 

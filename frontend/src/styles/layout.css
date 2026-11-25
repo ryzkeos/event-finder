@@ -130,7 +130,49 @@
 .page_head h1 {
   margin: 0;
   font-size: var(--text-xl);
-  margin-right: auto;
+}
+
+.page_head {
+  justify-content: space-between;
+}
+
+.page_actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+.pick_button {
+  position: relative;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-width: 10rem;
+  cursor: pointer;
+}
+
+.pick_button select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+.pick_button:focus-within {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.pick_value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .stack {
@@ -627,6 +669,10 @@
   display: inline-block;
 }
 
+.marquee[data-overflow='true'] {
+  text-align: left;
+}
+
 .marquee[data-overflow='true'] .marquee_text {
   animation: marquee_slide var(--marquee_time, 8s) ease-in-out infinite;
 }
@@ -1022,12 +1068,60 @@
 }
 
 .place_list li {
-  display: flex;
-  align-items: center;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+  align-items: stretch;
   gap: var(--space-3);
   padding: var(--space-3) 0;
   border-bottom: 1px solid var(--color-border);
-  flex-wrap: wrap;
+}
+
+.place_list li > .btn,
+.place_list li > .icon_btn {
+  align-self: center;
+  flex: none;
+}
+
+.place_icon {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  color: var(--color-primary);
+}
+
+.place_body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+
+@media (max-width: 30rem) {
+  .place_list li > .btn .btn_label {
+    display: none;
+  }
+}
+
+.state_inline_center {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: var(--space-5) var(--space-3);
+}
+
+.routes_head {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-2);
+}
+
+.routes_head h3 {
+  margin: 0;
 }
 
 .picker_map {
@@ -1209,6 +1303,10 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
   gap: var(--space-3);
+}
+
+.bulk_count {
+  margin-right: auto;
 }
 
 .bulk_bar {
