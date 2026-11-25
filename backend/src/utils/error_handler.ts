@@ -37,6 +37,16 @@ export const error_handler: ErrorRequestHandler = (err, _req, res, _next) => {
     return;
   }
 
+  if ((err as { name?: string } | null)?.name === 'MulterError') {
+    const code = (err as { code?: string }).code;
+    if (code === 'LIMIT_FILE_SIZE') {
+      send_error(res, 413, 'file_too_large', 'the file is larger than the allowed size');
+    } else {
+      send_error(res, 400, 'invalid_upload', 'the upload is not valid');
+    }
+    return;
+  }
+
   const body_error_type = (err as { type?: string } | null)?.type;
   if (body_error_type === 'entity.parse.failed') {
     send_error(res, 400, 'invalid_json', 'request body is not valid json');
