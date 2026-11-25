@@ -5,7 +5,6 @@ import { use_categories, use_graph } from '../api/data';
 import type { EventListResponse, EventPin, Route, TravelMode } from '../api/types';
 import { use_async, use_debounced } from '../api/use_async';
 import { Button } from '../components/ui/button';
-import { SelectField } from '../components/ui/fields';
 import { Icon } from '../components/ui/icon';
 import { EmptyState, ErrorState, Pagination, SkeletonRows } from '../components/ui/states';
 import { DetailsPanel } from '../features/explore/details_panel';
@@ -119,27 +118,37 @@ export function ExplorePage() {
             <div className="field field_search">
               <input id="event_search" type="search" placeholder=" " value={filters.q} onChange={(event) => update_filters({ ...filters, q: event.target.value })} maxLength={100} />
               <label htmlFor="event_search">Search Events, Venues, Tags</label>
+              <span className="field_search_icon" aria-hidden="true">
+                <Icon name="search" />
+              </span>
             </div>
+          </div>
+
+          <div className="panel_actions">
+            <Button icon={origin.start ? 'pin' : 'locate'} onClick={() => set_picker_open(true)}>
+              <span className="btn_text">{origin.start ? `From ${origin.start.label}` : 'Set Start'}</span>
+            </Button>
             <Button icon="filter" aria-expanded={show_filters} aria-pressed={show_filters} onClick={() => set_show_filters((value) => !value)}>
               Filters{filter_count ? ` (${filter_count})` : ''}
             </Button>
+            <div className="btn sort_button">
+              <Icon name="sort" />
+              <span className="btn_text">{SORT_LABEL[filters.sort]}</span>
+              <select aria-label="Sort Events" value={filters.sort} onChange={(event) => update_filters({ ...filters, sort: event.target.value as Filters['sort'] })}>
+                {(Object.keys(SORT_LABEL) as Filters['sort'][]).map((key) => (
+                  <option key={key} value={key} disabled={!has_start && (key === 'nearest' || key === 'shortest_route_time')}>
+                    {SORT_LABEL[key]}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
-
-          <div className="row start_row">
-            <Button small icon={origin.start ? 'pin' : 'locate'} onClick={() => set_picker_open(true)}>
-              {origin.start ? `From ${origin.start.label}` : 'Set Start'}
-            </Button>
-            {origin.start && !origin.snapped ? <span className="muted">Finding the Nearest Road</span> : null}
-            {origin.snapped && origin.snapped.snapped_distance_m > 200 ? <span className="badge badge_warning">Far From the Road Network</span> : null}
-            <span className="spacer" />
-            <SelectField label="Sort" field_class="field_compact" value={filters.sort} onChange={(event) => update_filters({ ...filters, sort: event.target.value as Filters['sort'] })}>
-              {(Object.keys(SORT_LABEL) as Filters['sort'][]).map((key) => (
-                <option key={key} value={key} disabled={!has_start && (key === 'nearest' || key === 'shortest_route_time')}>
-                  {SORT_LABEL[key]}
-                </option>
-              ))}
-            </SelectField>
-          </div>
+          {(origin.start && !origin.snapped) || (origin.snapped && origin.snapped.snapped_distance_m > 200) ? (
+            <div className="row start_row">
+              {origin.start && !origin.snapped ? <span className="muted">Finding the Nearest Road</span> : null}
+              {origin.snapped && origin.snapped.snapped_distance_m > 200 ? <span className="badge badge_warning">Far From the Road Network</span> : null}
+            </div>
+          ) : null}
 
           {show_filters ? <FiltersPanel filters={filters} categories={categories.data ?? []} has_start={has_start} on_change={update_filters} /> : null}
 

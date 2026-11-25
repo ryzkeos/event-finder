@@ -230,8 +230,13 @@
   width: min(100%, 24rem);
 }
 
+.auth_form .muted {
+  text-align: center;
+}
+
 .auth_form h1 {
   margin: 0 0 var(--space-2);
+  text-align: center;
   font-size: var(--text-xl);
 }
 
@@ -340,6 +345,57 @@
 
 .panel_search .field {
   flex: 1;
+}
+
+.panel_actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.panel_actions .btn {
+  min-width: 0;
+  padding-inline: var(--space-2);
+}
+
+.btn_text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sort_button {
+  position: relative;
+  cursor: pointer;
+}
+
+.sort_button select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+.sort_button:focus-within {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.field.field_search input {
+  padding-right: 2.75rem;
+}
+
+.field_search_icon {
+  position: absolute;
+  top: 50%;
+  right: var(--space-3);
+  transform: translateY(-50%);
+  display: grid;
+  color: var(--color-text-muted);
+  pointer-events: none;
 }
 
 .start_row {
