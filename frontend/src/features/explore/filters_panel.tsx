@@ -1,17 +1,16 @@
 import type { Category } from '../../api/types';
 import { Button } from '../../components/ui/button';
-import { CheckBox, SelectField, Switch, TextField } from '../../components/ui/fields';
+import { SelectField, TextField } from '../../components/ui/fields';
 import { line_style } from '../../lib/category_color';
 import { DEFAULT_FILTERS, type Filters } from './filters';
 
 interface Props {
   filters: Filters;
   categories: Category[];
-  has_start: boolean;
   on_change: (next: Filters) => void;
 }
 
-export function FiltersPanel({ filters, categories, has_start, on_change }: Props) {
+export function FiltersPanel({ filters, categories, on_change }: Props) {
   const patch = (value: Partial<Filters>) => on_change({ ...filters, ...value });
   const toggle_category = (id: number) => patch({ category_ids: filters.category_ids.includes(id) ? filters.category_ids.filter((item) => item !== id) : [...filters.category_ids, id] });
 
@@ -56,19 +55,6 @@ export function FiltersPanel({ filters, categories, has_start, on_change }: Prop
         <option value="4">4 Stars and Up</option>
         <option value="4.5">4.5 Stars and Up</option>
       </SelectField>
-
-      <TextField
-        label="Within (Minutes)"
-        type="number"
-        min={1}
-        inputMode="numeric"
-        value={filters.max_minutes}
-        onChange={(event) => patch({ max_minutes: event.target.value })}
-        disabled={!has_start}
-        hint={has_start ? undefined : 'Set Your Start to Search by Travel Time.'}
-      />
-      <Switch label="Count Road Travel Time, Not Straight Distance" checked={filters.by_route} disabled={!has_start || !filters.max_minutes} onChange={(event) => patch({ by_route: event.target.checked })} />
-      <CheckBox label="Include Events That Have Ended" checked={filters.include_ended} onChange={(event) => patch({ include_ended: event.target.checked })} />
 
       <Button variant="quiet" onClick={() => on_change({ ...DEFAULT_FILTERS, mode: filters.mode, sort: filters.sort, q: filters.q })}>
         Clear Filters

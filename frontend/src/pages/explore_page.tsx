@@ -150,7 +150,7 @@ export function ExplorePage() {
             </div>
           ) : null}
 
-          {show_filters ? <FiltersPanel filters={filters} categories={categories.data ?? []} has_start={has_start} on_change={update_filters} /> : null}
+          {show_filters ? <FiltersPanel filters={filters} categories={categories.data ?? []} on_change={update_filters} /> : null}
 
           <div className="panel_list">
             {list.loading && !list.data ? (
