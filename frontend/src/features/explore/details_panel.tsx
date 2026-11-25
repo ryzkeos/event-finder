@@ -5,6 +5,7 @@ import { use_async } from '../../api/use_async';
 import { Button, IconButton } from '../../components/ui/button';
 import { TextAreaField } from '../../components/ui/fields';
 import { Icon } from '../../components/ui/icon';
+import { Marquee } from '../../components/ui/marquee';
 import { use_confirm } from '../../components/ui/modal';
 import { ErrorState, RatingInput, SkeletonRows, Stars } from '../../components/ui/states';
 import { line_style } from '../../lib/category_color';
@@ -146,27 +147,30 @@ export function DetailsPanel({ event_id, mode, on_mode, on_close, on_changed, on
           <h2 className="details_title">{event.title}</h2>
           <dl className="facts">
             <dt>When</dt>
-            <dd>{format_when(event.start_at, event.end_at)}</dd>
+            <dd>
+              <Marquee>{format_when(event.start_at, event.end_at)}</Marquee>
+            </dd>
             <dt>Where</dt>
             <dd>
-              {event.venue_name}
-              <br />
-              <span className="muted">{event.address}</span>
+              <Marquee>{(event.address.toLowerCase().startsWith(event.venue_name.toLowerCase()) ? [event.address] : [event.venue_name, event.address]).filter(Boolean).join(', ')}</Marquee>
             </dd>
             <dt>Price</dt>
-            <dd>{format_money(event.price)}</dd>
+            <dd>
+              <Marquee>{format_money(event.price)}</Marquee>
+            </dd>
             <dt>Spots</dt>
             <dd>
-              {event.capacity === null ? 'Open Attendance' : event.is_full ? `Full (${event.going_count} Going)` : `${event.spots_left} left of ${event.capacity}`}
-              {event.waitlist_count > 0 ? <span className="muted">, {event.waitlist_count} Waiting</span> : null}
+              <Marquee>
+                {(event.capacity === null ? 'Open Attendance' : event.is_full ? `Full (${event.going_count} Going)` : `${event.spots_left} Left of ${event.capacity}`) + (event.waitlist_count > 0 ? `, ${event.waitlist_count} Waiting` : '')}
+              </Marquee>
             </dd>
             <dt>Rating</dt>
-            <dd>{event.rating_avg !== null ? <Stars value={event.rating_avg} label={`Rated ${event.rating_avg.toFixed(1)} of 5 From ${event.rating_count} Reviews`} /> : 'No Reviews Yet'}</dd>
+            <dd>
+              <Marquee>{event.rating_avg !== null ? <Stars value={event.rating_avg} label={`Rated ${event.rating_avg.toFixed(1)} of 5 From ${event.rating_count} Reviews`} /> : 'No Reviews Yet'}</Marquee>
+            </dd>
             <dt>Host</dt>
             <dd>
-              {event.organizer_name}
-              <br />
-              <span className="muted">{event.contact}</span>
+              <Marquee>{[event.organizer_name, event.contact].filter(Boolean).join(', ')}</Marquee>
             </dd>
           </dl>
           {event.description ? <p className="details_text">{event.description}</p> : null}
@@ -185,23 +189,25 @@ export function DetailsPanel({ event_id, mode, on_mode, on_close, on_changed, on
             </p>
           ) : null}
 
-          <div className="row details_actions">
+          <div className="details_actions">
             {event.my_rsvp ? (
-              <Button variant="danger" loading={busy === 'rsvp'} onClick={leave}>
-                {event.my_rsvp.status === 'going' ? 'Cancel My Spot' : 'Leave Waitlist'}
+              <Button variant="danger" icon="close" aria-label={event.my_rsvp.status === 'going' ? 'Cancel My Spot' : 'Leave Waitlist'} loading={busy === 'rsvp'} onClick={leave}>
+                <span className="btn_label">{event.my_rsvp.status === 'going' ? 'Cancel Spot' : 'Leave Waitlist'}</span>
               </Button>
             ) : (
-              <Button variant="primary" loading={busy === 'rsvp'} disabled={!can_join} onClick={join}>
-                {event.is_full ? 'Join Waitlist' : 'Join Event'}
+              <Button variant="primary" icon="plus" aria-label={event.is_full ? 'Join Waitlist' : 'Join Event'} loading={busy === 'rsvp'} disabled={!can_join} onClick={join}>
+                <span className="btn_label">{event.is_full ? 'Join Waitlist' : 'Join'}</span>
               </Button>
             )}
-            <Button icon="heart" loading={busy === 'favorite'} aria-pressed={event.is_favorite} onClick={toggle_favorite}>
-              {event.is_favorite ? 'Saved' : 'Save'}
+            <Button icon="heart" aria-label={event.is_favorite ? 'Saved' : 'Save'} loading={busy === 'favorite'} aria-pressed={event.is_favorite} onClick={toggle_favorite}>
+              <span className="btn_label">{event.is_favorite ? 'Saved' : 'Save'}</span>
             </Button>
-            <Button icon="route" onClick={add_to_trip} aria-pressed={trip.ids.includes(event_id)} disabled={!can_join}>
-              {trip.ids.includes(event_id) ? 'In Trip' : 'Add to Trip'}
+            <Button icon="route" aria-label={trip.ids.includes(event_id) ? 'In Trip' : 'Add to Trip'} onClick={add_to_trip} aria-pressed={trip.ids.includes(event_id)} disabled={!can_join}>
+              <span className="btn_label">{trip.ids.includes(event_id) ? 'In Trip' : 'Trip'}</span>
             </Button>
-            <IconButton icon="share" label="Copy Share Link" onClick={share} />
+            <Button icon="share" aria-label="Copy Share Link" onClick={share}>
+              <span className="btn_label">Share</span>
+            </Button>
           </div>
 
           <RoutesSection event={event} mode={mode} on_mode={on_mode} on_routes={on_routes} on_pick_start={on_pick_start} />
