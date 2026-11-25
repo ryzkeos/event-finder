@@ -12,7 +12,10 @@ export interface GraphNode {
   lat: number;
   lng: number;
   type: NodeType;
+  region: string | null;
 }
+
+export type LatLng = [number, number];
 
 export interface GraphEdge {
   id: number;
@@ -25,6 +28,7 @@ export interface GraphEdge {
   is_one_way: boolean;
   is_blocked: boolean;
   road_name: string | null;
+  geometry: LatLng[] | null;
 }
 
 export interface TrafficRule {

@@ -1,14 +1,14 @@
-# event-finder
+# Event Horizon
 
 find events near you and plan the route, powered by a weighted road graph.
 
 ## About
 
-event-finder is a local school project. It is an event finder where every route, travel time and trip order comes from one graph module: places and junctions are nodes, road segments are weighted edges. The graph supports walk, bike and drive times, one way roads, closed roads and time of day traffic.
+Event Horizon is a local school project. It is an event finder where every route, travel time and trip order comes from one graph module: places and junctions are nodes, road segments are weighted edges. The graph supports walk, bike and drive times, one way roads, closed roads and time of day traffic.
 
-Stack: react, typescript and vite on the frontend. node, express, typescript and a local sqlite file on the backend. Maps use leaflet and need internet for tiles, with a planned offline graph view as a fallback.
+Stack: react, typescript and vite on the frontend. node, express, typescript and a local sqlite file on the backend. Maps use leaflet with marker clustering. If map tiles fail to load (for example offline), the app switches to a graph view drawn as nodes and edges on an svg canvas, so everything keeps working.
 
-Phase 1 covers project setup, the data model, the graph module and auth. Phase 2 adds the user api: events, routes, rsvp with waitlist, favorites, reviews, saved places, trips and in app notifications. Phase 3 adds the admin api: event management with image upload, graph editor, traffic rules, categories, review moderation, dashboard, csv export, audit log and graph check. All screens come in the next phase.
+Phase 1 covers project setup, the data model, the graph module and auth. Phase 2 adds the user api: events, routes, rsvp with waitlist, favorites, reviews, saved places, trips and in app notifications. Phase 3 adds the admin api: event management with image upload, graph editor, traffic rules, categories, review moderation, dashboard, csv export, audit log and graph check. Phase 4 adds the screens: sign in and sign up, explore (map or graph, filters, clustered pins, details bottom sheet, routes with leave by time, join and waitlist, save, share link), my plans with reviews, trip planner, saved places, alerts, and the admin area (dashboard, events table with bulk actions and csv export, event form with click to pin snapping and image upload, graph editor, traffic rules, categories, reviews, users, audit log, graph check). The interface has light and dark themes.
 
 ## Installation
 
@@ -33,21 +33,27 @@ cd ../frontend
 npm install
 ```
 
+## Real roads
+
+The seed graph is a made-up town by default. To match the map tiles, export real roads from OpenStreetMap and drop the files into `backend/osm_data/`. See `backend/osm_data/README.md` for the steps. Each file becomes an area you can switch between on the map.
+
 ## Usage
 
-Backend (port 4000):
+Backend (port 4004, host 0.0.0.0):
 
 ```
 cd backend
 npm run dev
 ```
 
-Frontend (port 5173, proxies `/api` to the backend):
+Frontend (port 6004, host 0.0.0.0, proxies `/api` to the backend):
 
 ```
 cd frontend
 npm run dev
 ```
+
+To open the app from another device, use `http://<your ip>:6004` and add that address to `CORS_ORIGINS` in `backend/.env`.
 
 Backend scripts: `dev`, `build`, `start`, `typecheck`, `migrate`, `seed`, `seed:reset`.
 
@@ -95,3 +101,7 @@ Published: 2026-11-23
 - v0.1: project setup, data model, graph module, auth, seed script
 - v0.2: user api for events, routes, rsvp and waitlist, reviews, saved places, trips and notifications
 - v0.3: admin api for events, uploads, graph editor, traffic rules, categories, moderation, dashboard, export and audit log
+- v0.4: react frontend for users and admins, leaflet map with offline graph view fallback, light and dark themes
+- v0.5: real road data import from openstreetmap exports (see backend/osm_data), roads keep their curve, area picker
+- v0.6: renamed to Event Horizon, interface and sample data text follow one style: title case for one or two sentences or phrases, sentence case for three or more sentences
+- v0.7: events and venues are now set in valenzuela city: the importer reads real place names (schools, courts, parks, halls) from the export, and the sample events are contests and concerts

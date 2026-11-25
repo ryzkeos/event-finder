@@ -1,25 +1,83 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, type ReactNode } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { AppShell } from './components/layout/app_shell';
+import { ConfirmProvider } from './components/ui/modal';
+import { SkeletonRows } from './components/ui/states';
+import { AlertsPage } from './pages/alerts_page';
+import { AuthPage } from './pages/auth_page';
+import { ExplorePage } from './pages/explore_page';
+import { PlacesPage } from './pages/places_page';
+import { PlansPage } from './pages/plans_page';
+import { TripPage } from './pages/trip_page';
+import { AuthProvider, use_auth } from './state/auth';
+import { OriginProvider } from './state/origin';
+import { ThemeProvider } from './state/theme';
+import { ToastProvider } from './state/toast';
+import { UnreadProvider } from './state/unread';
 
-type ApiStatus = 'checking' | 'online' | 'offline';
+const AdminLayout = lazy(() => import('./pages/admin/admin_layout'));
+
+function Loading() {
+  return (
+    <div className="page">
+      <SkeletonRows count={4} height="4rem" />
+    </div>
+  );
+}
+
+function RequireAuth({ children, admin }: { children: ReactNode; admin?: boolean }) {
+  const { user, loading } = use_auth();
+  const location = useLocation();
+  if (loading) return <Loading />;
+  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
+  if (admin && user.role !== 'admin') return <Navigate to="/" replace />;
+  return <>{children}</>;
+}
 
 export function App() {
-  const [status, set_status] = useState<ApiStatus>('checking');
-
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch('/api/health', { signal: controller.signal })
-      .then((response) => set_status(response.ok ? 'online' : 'offline'))
-      .catch((error: unknown) => {
-        if ((error as { name?: string }).name !== 'AbortError') set_status('offline');
-      });
-    return () => controller.abort();
-  }, []);
-
   return (
-    <main style={{ padding: 'var(--space-6)', maxWidth: '40rem', marginInline: 'auto' }}>
-      <h1>event-finder</h1>
-      <p style={{ color: 'var(--color-text-muted)' }}>find events near you and plan the route.</p>
-      <p role="status">api: {status}</p>
-    </main>
+    <ThemeProvider>
+      <ToastProvider>
+        <ConfirmProvider>
+          <AuthProvider>
+            <UnreadProvider>
+              <OriginProvider>
+                <BrowserRouter>
+                  <Suspense fallback={<Loading />}>
+                    <Routes>
+                      <Route path="/login" element={<AuthPage mode="login" />} />
+                      <Route path="/signup" element={<AuthPage mode="signup" />} />
+                      <Route
+                        element={
+                          <RequireAuth>
+                            <AppShell />
+                          </RequireAuth>
+                        }
+                      >
+                        <Route index element={<ExplorePage />} />
+                        <Route path="events/:id" element={<ExplorePage />} />
+                        <Route path="plans" element={<PlansPage />} />
+                        <Route path="trip" element={<TripPage />} />
+                        <Route path="places" element={<PlacesPage />} />
+                        <Route path="alerts" element={<AlertsPage />} />
+                        <Route
+                          path="admin/*"
+                          element={
+                            <RequireAuth admin>
+                              <AdminLayout />
+                            </RequireAuth>
+                          }
+                        />
+                      </Route>
+                      <Route path="*" element={<Navigate to="/" replace />} />
+                    </Routes>
+                  </Suspense>
+                </BrowserRouter>
+              </OriginProvider>
+            </UnreadProvider>
+          </AuthProvider>
+        </ConfirmProvider>
+      </ToastProvider>
+    </ThemeProvider>
   );
 }

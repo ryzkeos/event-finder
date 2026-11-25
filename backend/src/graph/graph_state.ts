@@ -23,6 +23,17 @@ interface EdgeRow {
   is_one_way: number;
   is_blocked: number;
   road_name: string | null;
+  geometry: string | null;
+}
+
+function parse_geometry(raw: string | null): GraphEdge['geometry'] {
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    return Array.isArray(parsed) && parsed.length >= 2 ? (parsed as GraphEdge['geometry']) : null;
+  } catch {
+    return null;
+  }
 }
 
 let current_db: Db | null = null;
@@ -90,12 +101,12 @@ export function rebuild_graph(): GraphState {
   const database = get_db();
 
   const node_rows = database
-    .prepare('SELECT id, name, lat, lng, type FROM node ORDER BY id')
+    .prepare('SELECT id, name, lat, lng, type, region FROM node ORDER BY id')
     .all() as GraphNode[];
   const edge_rows = database
     .prepare(
       `SELECT id, from_node_id, to_node_id, distance_m, walk_time_s, bike_time_s, drive_time_s,
-              is_one_way, is_blocked, road_name
+              is_one_way, is_blocked, road_name, geometry
        FROM edge ORDER BY id`,
     )
     .all() as EdgeRow[];
@@ -125,6 +136,7 @@ export function rebuild_graph(): GraphState {
       is_one_way: row.is_one_way === 1,
       is_blocked: row.is_blocked === 1,
       road_name: row.road_name,
+      geometry: parse_geometry(row.geometry),
     };
     edges.set(edge.id, edge);
 
