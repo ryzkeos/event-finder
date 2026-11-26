@@ -140,7 +140,7 @@ export function DetailsPanel({ event_id, mode, on_mode, on_close, on_changed, on
       ) : event ? (
         <div className="details_body">
           {event.image_url ? <img className="details_image" src={event.image_url} alt="" loading="lazy" /> : null}
-          <div className="row">
+          <div className="row badge_row">
             <span className="badge badge_line">{event.category.name}</span>
             <span className={`badge ${event.phase === 'ongoing' ? 'badge_success' : event.phase === 'upcoming' ? 'badge_info' : 'badge_error'}`}>{PHASE_LABEL[event.phase]}</span>
           </div>

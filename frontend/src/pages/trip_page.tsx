@@ -39,18 +39,20 @@ export function TripPage() {
     <div className="page">
       <div className="page_head">
         <h1>Trip Planner</h1>
-        <div className="segmented" role="group" aria-label="Travel Mode">
-          {MODES.map((item) => (
-            <button key={item} type="button" aria-pressed={mode === item} onClick={() => set_mode(item)}>
-              <Icon name={item === 'drive' ? 'car' : item} /> {MODE_LABEL[item]}
-            </button>
-          ))}
+        <div className="page_actions">
+          <div className="segmented" role="group" aria-label="Travel Mode">
+            {MODES.map((item) => (
+              <button key={item} type="button" aria-pressed={mode === item} onClick={() => set_mode(item)}>
+                <Icon name={item === 'drive' ? 'car' : item} /> {MODE_LABEL[item]}
+              </button>
+            ))}
+          </div>
+          {trip.ids.length > 0 ? (
+            <Button variant="quiet" onClick={trip.clear}>
+              Clear Trip
+            </Button>
+          ) : null}
         </div>
-        {trip.ids.length > 0 ? (
-          <Button variant="quiet" onClick={trip.clear}>
-            Clear Trip
-          </Button>
-        ) : null}
       </div>
 
       {trip.ids.length === 0 ? (

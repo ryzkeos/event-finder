@@ -167,11 +167,13 @@ export function PlacesPage() {
               <option value="custom">Custom</option>
             </SelectField>
             <TextField label="Name" value={draft.name} maxLength={80} onChange={(event) => set_draft({ ...draft, name: event.target.value })} error={errors.name} />
-            <div className="row">
-              <Button icon="locate" onClick={locate_draft}>
+            <div className="locate_block">
+              <Button className="btn_block" icon="locate" onClick={locate_draft}>
                 Use My Location
               </Button>
-              <span className="muted">Or Tap the Map</span>
+              <div className="divider_label" role="separator">
+                <span>Or Tap the Map</span>
+              </div>
             </div>
             <div className="picker_map">
               {graph.data ? (
