@@ -45,6 +45,16 @@ export function TextField({ label, error, hint, field_class, type = 'text', id: 
         aria-invalid={error ? true : undefined}
         aria-describedby={error || hint ? `${id}_msg` : undefined}
         {...rest}
+        onClick={(event) => {
+          rest.onClick?.(event);
+          if (always_float) {
+            try {
+              event.currentTarget.showPicker?.();
+            } catch {
+              return;
+            }
+          }
+        }}
       />
       <label htmlFor={id}>{label}</label>
       {is_password ? (
