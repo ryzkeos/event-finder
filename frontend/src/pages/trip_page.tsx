@@ -48,7 +48,7 @@ export function TripPage() {
             ))}
           </div>
           {trip.ids.length > 0 ? (
-            <Button variant="quiet" onClick={trip.clear}>
+            <Button variant="danger" icon="trash" onClick={trip.clear}>
               Clear Trip
             </Button>
           ) : null}

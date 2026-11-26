@@ -65,13 +65,13 @@ export function ReviewsPage() {
       ) : (
         <>
           <div className="table_wrap">
-            <table className="table">
+            <table className="table table_nowrap">
               <thead>
                 <tr>
                   <th>Event</th>
                   <th>Author</th>
                   <th className="col_center">Rating</th>
-                  <th>Comment</th>
+                  <th className="col_left">Comment</th>
                   <th>Posted</th>
                   <th className="col_actions">Actions</th>
                 </tr>
@@ -84,7 +84,7 @@ export function ReviewsPage() {
                     <td className="col_center">
                       <Stars value={review.rating} label={`${review.rating} of 5`} />
                     </td>
-                    <td className="cell_truncate" title={review.comment}><Marquee>{review.comment || <span className="muted">No Comment</span>}
+                    <td className="cell_truncate cell_comment col_left" title={review.comment}><Marquee>{review.comment || <span className="muted">No Comment</span>}
                       {review.is_hidden ? <span className="badge badge_error"> Hidden</span> : null}</Marquee></td>
                     <td>{format_datetime(review.created_at)}</td>
                     <td className="col_actions">
