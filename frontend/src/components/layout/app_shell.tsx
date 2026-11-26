@@ -1,4 +1,5 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { BrandMark } from '../ui/brand_mark';
 import { Icon, type IconName } from '../ui/icon';
 import { IconButton } from '../ui/button';
 import { use_auth } from '../../state/auth';
@@ -56,10 +57,7 @@ export function AppShell() {
     <div className="shell">
       <header className="top_bar">
         <NavLink to="/" className="brand" aria-label="Event Horizon Home">
-          <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
-            <circle cx="16" cy="16" r="10" fill="none" stroke="var(--line-1)" strokeWidth="3" />
-            <circle cx="16" cy="16" r="3" fill="var(--color-bg)" stroke="var(--line-3)" strokeWidth="2" />
-          </svg>
+          <BrandMark />
           <span>Event Horizon</span>
         </NavLink>
 
