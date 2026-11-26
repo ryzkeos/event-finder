@@ -1203,6 +1203,7 @@
 
 .picker_map {
   position: relative;
+  isolation: isolate;
   height: 18rem;
   border-radius: var(--radius-md);
   overflow: hidden;
@@ -1457,6 +1458,7 @@
 }
 
 .form_actions {
+  justify-content: flex-end;
   position: sticky;
   bottom: 0;
   padding: var(--space-3) 0;
@@ -1479,6 +1481,7 @@
 
 .graph_editor_stage {
   position: relative;
+  isolation: isolate;
   height: 60dvh;
   min-height: 22rem;
   border: 1px solid var(--color-border);
@@ -1554,4 +1557,12 @@
 
 .explore_has_details .graph_legend {
   display: none;
+}
+
+.row_end {
+  justify-content: flex-end;
+}
+
+.trip_map {
+  isolation: isolate;
 }

@@ -225,7 +225,7 @@ export function AuditPage() {
               <thead>
                 <tr>
                   <th>When</th>
-                  <th>Who</th>
+                  <th className="col_center">Who</th>
                   <th>Action</th>
                   <th className="col_center">Target</th>
                 </tr>
@@ -234,7 +234,7 @@ export function AuditPage() {
                 {items.map((item) => (
                   <tr key={item.id}>
                     <td>{format_datetime(item.created_at)}</td>
-                    <td>{item.actor_name ?? 'Unknown'}</td>
+                    <td className="col_center">{item.actor_name ?? 'Unknown'}</td>
                     <td>{item.action.replace(/[._]/g, ' ')}</td>
                     <td className="col_center">
                       {item.target_type}

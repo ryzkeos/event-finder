@@ -294,11 +294,11 @@ export function EventFormPage() {
           <div className="image_row">
             {form.image_url ? <img src={form.image_url} alt="" className="image_preview" /> : null}
             <input ref={file_ref} type="file" accept="image/png,image/jpeg,image/gif,image/webp" className="sr_only" id="event_image" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
-            <Button icon="upload" loading={uploading} onClick={() => file_ref.current?.click()}>
+            <Button className="btn_block" icon="upload" loading={uploading} onClick={() => file_ref.current?.click()}>
               {form.image_url ? 'Replace Image' : 'Upload Image'}
             </Button>
             {form.image_url ? (
-              <Button variant="quiet" onClick={() => patch({ image_url: '' })}>
+              <Button className="btn_block" variant="quiet" onClick={() => patch({ image_url: '' })}>
                 Remove Image
               </Button>
             ) : null}

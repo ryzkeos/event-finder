@@ -216,7 +216,7 @@ export function GraphEditorPage() {
           <div className="stack">
             <h2>{node.name}</h2>
             <p className="muted">{TYPE_LABEL[node.type]}</p>
-            <div className="row">
+            <div className="row row_end">
               <Button icon="edit" onClick={() => open_node_edit(node)}>
                 Edit
               </Button>
@@ -245,7 +245,7 @@ export function GraphEditorPage() {
               {edge.is_blocked ? <span className="badge badge_error">Closed</span> : null}
               {edge.is_one_way ? <span className="badge">One Way</span> : null}
             </div>
-            <div className="row">
+            <div className="row row_end">
               <Button icon="edit" onClick={() => open_edge_edit(edge)}>
                 Edit
               </Button>
