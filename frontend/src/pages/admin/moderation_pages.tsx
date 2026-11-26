@@ -68,25 +68,25 @@ export function ReviewsPage() {
             <table className="table table_nowrap">
               <thead>
                 <tr>
-                  <th>Event</th>
-                  <th>Author</th>
+                  <th className="col_center">Event</th>
+                  <th className="col_center">Author</th>
                   <th className="col_center">Rating</th>
-                  <th className="col_left">Comment</th>
-                  <th>Posted</th>
+                  <th className="col_center">Comment</th>
+                  <th className="col_center">Posted</th>
                   <th className="col_actions">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {items.map((review) => (
                   <tr key={review.id}>
-                    <td className="cell_truncate" title={review.event_title}><Marquee><Link to={`/admin/events/${review.event_id}`}>{review.event_title}</Link></Marquee></td>
-                    <td>{review.user_name}</td>
+                    <td className="cell_truncate col_center" title={review.event_title}><Marquee><Link to={`/admin/events/${review.event_id}`}>{review.event_title}</Link></Marquee></td>
+                    <td className="col_center">{review.user_name}</td>
                     <td className="col_center">
                       <Stars value={review.rating} label={`${review.rating} of 5`} />
                     </td>
-                    <td className="cell_truncate cell_comment col_left" title={review.comment}><Marquee>{review.comment || <span className="muted">No Comment</span>}
+                    <td className="cell_truncate cell_comment col_center" title={review.comment}><Marquee>{review.comment || <span className="muted">No Comment</span>}
                       {review.is_hidden ? <span className="badge badge_error"> Hidden</span> : null}</Marquee></td>
-                    <td>{format_datetime(review.created_at)}</td>
+                    <td className="col_center">{format_datetime(review.created_at)}</td>
                     <td className="col_actions">
                       <Button small loading={busy_id === review.id} onClick={() => toggle(review)}>
                         {review.is_hidden ? 'Show' : 'Hide'}
