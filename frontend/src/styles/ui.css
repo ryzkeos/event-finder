@@ -681,7 +681,7 @@
 
 .table th.col_actions,
 .table td.col_actions {
-  text-align: right;
+  text-align: center;
   white-space: nowrap;
 }
 
