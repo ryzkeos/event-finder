@@ -70,8 +70,8 @@ export function ReviewsPage() {
                 <tr>
                   <th className="col_center">Event</th>
                   <th className="col_center">Author</th>
-                  <th className="col_center">Rating</th>
-                  <th className="col_center">Comment</th>
+                  <th className="col_center cell_rating">Rating</th>
+                  <th className="col_left">Comment</th>
                   <th className="col_center">Posted</th>
                   <th className="col_actions">Actions</th>
                 </tr>
@@ -81,10 +81,10 @@ export function ReviewsPage() {
                   <tr key={review.id}>
                     <td className="cell_truncate col_center" title={review.event_title}><Marquee><Link to={`/admin/events/${review.event_id}`}>{review.event_title}</Link></Marquee></td>
                     <td className="col_center">{review.user_name}</td>
-                    <td className="col_center">
+                    <td className="col_center cell_rating">
                       <Stars value={review.rating} label={`${review.rating} of 5`} />
                     </td>
-                    <td className="cell_truncate cell_comment col_center" title={review.comment}><Marquee>{review.comment || <span className="muted">No Comment</span>}
+                    <td className="cell_truncate cell_comment col_left" title={review.comment}><Marquee>{review.comment || <span className="muted">No Comment</span>}
                       {review.is_hidden ? <span className="badge badge_error"> Hidden</span> : null}</Marquee></td>
                     <td className="col_center">{format_datetime(review.created_at)}</td>
                     <td className="col_actions">
