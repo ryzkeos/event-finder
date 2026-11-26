@@ -37,7 +37,7 @@ export function TripPage() {
 
   return (
     <div className="page">
-      <div className="page_head">
+      <div className="page_head page_head_nowrap">
         <h1>Trip Planner</h1>
         <div className="page_actions">
           <div className="segmented" role="group" aria-label="Travel Mode">
@@ -48,8 +48,8 @@ export function TripPage() {
             ))}
           </div>
           {trip.ids.length > 0 ? (
-            <Button variant="danger" icon="trash" onClick={trip.clear}>
-              Clear Trip
+            <Button variant="danger" icon="trash" aria-label="Clear Trip" onClick={trip.clear}>
+              <span className="btn_label">Clear</span>
             </Button>
           ) : null}
         </div>

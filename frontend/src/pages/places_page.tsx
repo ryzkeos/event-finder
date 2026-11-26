@@ -126,19 +126,21 @@ export function PlacesPage() {
                   <Marquee>{place.label === 'custom' ? 'Custom Place' : place.label[0].toUpperCase() + place.label.slice(1)}</Marquee>
                 </span>
               </div>
-              <Button
-                small
-                icon="pin"
-                aria-label={`Use ${place.name} as Start`}
-                onClick={() => {
-                  origin.set_start({ kind: 'saved_place', id: place.id, label: place.name });
-                  toast.success(`Start set to ${place.name}.`);
-                }}
-              >
-                <span className="btn_label">Use as Start</span>
-              </Button>
-              <IconButton icon="edit" label={`Edit ${place.name}`} onClick={() => open_edit(place)} />
-              <IconButton icon="trash" label={`Delete ${place.name}`} onClick={() => remove(place)} />
+              <div className="place_actions">
+                <Button
+                  small
+                  icon="pin"
+                  aria-label={`Use ${place.name} as Start`}
+                  onClick={() => {
+                    origin.set_start({ kind: 'saved_place', id: place.id, label: place.name });
+                    toast.success(`Start set to ${place.name}.`);
+                  }}
+                >
+                  <span className="btn_label">Use as Start</span>
+                </Button>
+                <IconButton icon="edit" label={`Edit ${place.name}`} onClick={() => open_edit(place)} />
+                <IconButton icon="trash" label={`Delete ${place.name}`} onClick={() => remove(place)} />
+              </div>
             </li>
           ))}
         </ul>
