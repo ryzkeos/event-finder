@@ -60,7 +60,7 @@ export function TextField({ label, error, hint, field_class, type = 'text', id: 
       {is_password ? (
         <IconButton className="field_icon_btn" icon={shown ? 'eye_off' : 'eye'} label={shown ? 'Hide Password' : 'Show Password'} onClick={() => set_shown((value) => !value)} />
       ) : null}
-      {always_float ? <Icon name={type === 'time' ? 'clock' : 'calendar'} className="field_icon" /> : null}
+      {always_float ? <span className="field_icon_mask" aria-hidden="true"><Icon name={type === 'time' ? 'clock' : 'calendar'} className="field_icon" /></span> : null}
       <Messages id={id} error={error} hint={hint} />
     </div>
   );

@@ -835,3 +835,25 @@
     width: 14rem;
   }
 }
+
+.field_icon_mask {
+  position: absolute;
+  top: calc(var(--border-width) * 2);
+  right: calc(var(--border-width) * 2);
+  width: 2.6rem;
+  height: calc(var(--touch-target) - var(--border-width) * 4);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  background: var(--field-bg, var(--color-bg));
+  pointer-events: none;
+}
+
+.field_icon_mask .field_icon {
+  right: 0.8rem;
+  top: 50%;
+}
+
+.field input[type='datetime-local']::-moz-calendar-picker-indicator,
+.field input[type='date']::-moz-calendar-picker-indicator,
+.field input[type='time']::-moz-calendar-picker-indicator {
+  display: none;
+}
