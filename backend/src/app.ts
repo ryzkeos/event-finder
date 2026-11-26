@@ -16,7 +16,7 @@ import {
   admin_review_router,
 } from './admin/report_routes.js';
 import { upload_router } from './admin/uploads.js';
-import { config } from './config.js';
+import { config, is_allowed_origin } from './config.js';
 import { event_router } from './events/event_routes.js';
 import { graph_router } from './graph/graph_routes.js';
 import { me_router } from './me/me_routes.js';
@@ -29,7 +29,7 @@ export function create_app() {
 
   app.disable('x-powered-by');
   app.use(helmet());
-  app.use(cors({ origin: config.cors_origins, credentials: true }));
+  app.use(cors({ origin: (origin, done) => done(null, is_allowed_origin(origin)), credentials: true }));
   app.use(express.json({ limit: '100kb' }));
   app.use(cookie_parser());
   app.use(origin_guard);

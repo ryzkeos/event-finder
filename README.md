@@ -53,7 +53,7 @@ cd frontend
 npm run dev
 ```
 
-To open the app from another device, use `http://<your ip>:6004` and add that address to `CORS_ORIGINS` in `backend/.env`.
+To open the app from another device, use `http://<your ip>:6004`. The backend accepts any private network address (10.x, 172.16-31.x, 192.168.x, 100.64-127.x) on the frontend port by default. Set `CORS_ALLOW_LAN=false` to turn this off, or list exact origins in `CORS_ORIGINS`.
 
 Backend scripts: `dev`, `build`, `start`, `typecheck`, `migrate`, `seed`, `seed:reset`.
 

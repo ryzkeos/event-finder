@@ -1,5 +1,5 @@
 import type { RequestHandler } from 'express';
-import { config } from '../config.js';
+import { is_allowed_origin } from '../config.js';
 import { forbidden, unauthorized } from '../utils/app_error.js';
 import type { Role } from './auth_types.js';
 import { SESSION_COOKIE, find_session_user } from './session.js';
@@ -9,7 +9,7 @@ const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 export const origin_guard: RequestHandler = (req, _res, next) => {
   if (!SAFE_METHODS.has(req.method)) {
     const origin = req.get('origin');
-    if (origin && !config.cors_origins.includes(origin)) throw forbidden('origin not allowed');
+    if (!is_allowed_origin(origin)) throw forbidden('origin not allowed');
   }
   next();
 };

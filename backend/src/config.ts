@@ -26,6 +26,8 @@ const env_schema = z.object({
   DATABASE_PATH: z.string().min(1).default('data/event_finder.sqlite'),
   UPLOAD_DIR: z.string().min(1).default('uploads'),
   MAX_UPLOAD_MB: z.coerce.number().positive().max(25).default(5),
+  CORS_ALLOW_LAN: z.enum(['true', 'false']).default('true'),
+  FRONTEND_PORT: z.coerce.number().int().min(1).max(65535).default(6004),
   CORS_ORIGINS: z.string().min(1).default('http://localhost:6004,http://127.0.0.1:6004'),
   COOKIE_SECURE: bool_flag,
   SESSION_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(7),
@@ -59,6 +61,8 @@ export const config = {
   database_path: path.resolve(backend_root, env.DATABASE_PATH),
   upload_dir: path.resolve(backend_root, env.UPLOAD_DIR),
   max_upload_bytes: Math.round(env.MAX_UPLOAD_MB * 1024 * 1024),
+  cors_allow_lan: env.CORS_ALLOW_LAN === 'true',
+  frontend_port: env.FRONTEND_PORT,
   cors_origins: env.CORS_ORIGINS.split(',').map((origin) => origin.trim()).filter(Boolean),
   cookie_secure: env.COOKIE_SECURE,
   session_ttl_ms: env.SESSION_TTL_DAYS * 24 * 60 * 60 * 1000,
@@ -73,3 +77,17 @@ export const config = {
     drive: kmh_to_mps(env.SPEED_DRIVE_KMH),
   },
 } as const;
+
+const LAN_HOST = /^(10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d{1,3}\.\d{1,3})$/;
+
+export function is_allowed_origin(origin: string | undefined): boolean {
+  if (!origin) return true;
+  if (config.cors_origins.includes(origin)) return true;
+  if (!config.cors_allow_lan) return false;
+  try {
+    const url = new URL(origin);
+    return url.protocol === 'http:' && url.port === String(config.frontend_port) && LAN_HOST.test(url.hostname);
+  } catch {
+    return false;
+  }
+}
