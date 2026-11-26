@@ -1183,8 +1183,16 @@
 
 .trip_stops li {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   gap: var(--space-2);
+}
+
+.trip_stops li > .icon_btn {
+  height: auto;
+  min-height: var(--touch-target);
+  background: var(--color-error-soft);
+  border-color: var(--color-error);
+  color: var(--color-error);
 }
 
 .trip_stop {
@@ -1300,12 +1308,13 @@
 }
 
 .stat_grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--space-3);
 }
 
 .stat {
+  flex: 1 1 9.5rem;
   display: flex;
   flex-direction: column;
   padding: var(--space-3) var(--space-4);
