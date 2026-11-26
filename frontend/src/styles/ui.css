@@ -840,7 +840,7 @@
   position: absolute;
   top: calc(var(--border-width) * 2);
   right: calc(var(--border-width) * 2);
-  width: 2.6rem;
+  width: 3rem;
   height: calc(var(--touch-target) - var(--border-width) * 4);
   border-radius: 0 var(--radius-md) var(--radius-md) 0;
   background: var(--field-bg, var(--color-bg));
@@ -905,4 +905,17 @@ input[type='checkbox'],
 input[type='radio'],
 input[type='range'] {
   accent-color: var(--color-primary);
+}
+
+@supports (-moz-appearance: none) {
+  .field_icon_end input[type='datetime-local'],
+  .field_icon_end input[type='date'],
+  .field_icon_end input[type='time'] {
+    padding-right: 0.6rem;
+  }
+
+  .field_icon_mask {
+    width: 3.2rem;
+    z-index: 1;
+  }
 }
