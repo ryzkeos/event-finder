@@ -60,22 +60,30 @@ export function AlertsPage() {
       ) : (
         <ul className="alert_list">
           {items.map((item) => (
-            <li key={item.id} className={item.read ? '' : 'alert_unread'}>
-              <Icon name="bell" />
+            <li key={item.id} className={item.read ? 'alert_item' : 'alert_item alert_unread'}>
+              <span className="alert_icon" aria-hidden="true">
+                <Icon name="bell" />
+              </span>
               <div className="alert_body">
-                <span className="muted">{NOTIFICATION_LABEL[item.type] ?? 'Update'}</span>
-                <span>{style_text(item.body)}</span>
-                <span className="muted">{format_relative(item.created_at)}</span>
+                <div className="alert_meta">
+                  <span className="alert_type">{NOTIFICATION_LABEL[item.type] ?? 'Update'}</span>
+                  <span className="alert_time">{format_relative(item.created_at)}</span>
+                </div>
+                <p className="alert_text">{style_text(item.body)}</p>
               </div>
-              {item.event_id ? (
-                <Link to={`/events/${item.event_id}`} className="btn btn_small" onClick={() => mark_one(item)}>
-                  View Event
-                </Link>
-              ) : null}
-              {!item.read ? (
-                <Button small variant="quiet" onClick={() => mark_one(item)}>
-                  Mark Read
-                </Button>
+              {item.event_id || !item.read ? (
+                <div className="alert_actions">
+                  {item.event_id ? (
+                    <Link to={`/events/${item.event_id}`} className="btn btn_small" onClick={() => mark_one(item)}>
+                      View Event
+                    </Link>
+                  ) : null}
+                  {!item.read ? (
+                    <Button small variant="quiet" onClick={() => mark_one(item)}>
+                      Mark Read
+                    </Button>
+                  ) : null}
+                </div>
               ) : null}
             </li>
           ))}
