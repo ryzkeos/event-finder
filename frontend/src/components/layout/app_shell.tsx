@@ -3,6 +3,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { BrandMark } from '../ui/brand_mark';
 import { Icon, type IconName } from '../ui/icon';
 import { Button, IconButton } from '../ui/button';
+import { Avatar } from '../ui/avatar';
 import { Popover } from '../ui/popover';
 import { use_auth } from '../../state/auth';
 import { use_theme } from '../../state/theme';
@@ -86,7 +87,7 @@ export function AppShell() {
               <Popover open={menu_open} anchor={menu_anchor} on_close={() => set_menu_open(false)} label="Account">
                 <div className="account_menu">
                   <div className="account_info">
-                    <span className="account_avatar" aria-hidden="true">{user.name.slice(0, 1).toUpperCase()}</span>
+                    <Avatar name={user.name} src={user.avatar} />
                     <span className="account_text">
                       <strong title={user.name}>{user.name}</strong>
                       <span className="muted" title={user.email}>{user.email}</span>

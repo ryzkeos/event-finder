@@ -66,3 +66,8 @@ The backend is Node and Express with TypeScript over a local SQLite file. The fr
 
 - Replaced the logout button with an account menu that shows the profile info and has Home, Profile and Logout.
 - Added a profile page.
+
+### v0.11 (2026-11-30) Profile Edit
+
+- You can add, change or remove your photo on the profile page, and edit your name, email, phone and password there.
+- The account menu now shows one button per row.
