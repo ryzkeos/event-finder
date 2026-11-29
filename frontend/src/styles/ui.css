@@ -977,65 +977,120 @@ input[type='range'] {
   white-space: nowrap;
 }
 
-.account_avatar {
+.avatar {
   display: grid;
   place-items: center;
   flex: 0 0 auto;
-  width: 2.5rem;
-  height: 2.5rem;
+  overflow: hidden;
   border-radius: 50%;
   background: var(--color-primary);
   color: var(--color-primary-text);
   font-weight: var(--weight-bold);
 }
 
-.account_avatar_large {
-  width: 4rem;
-  height: 4rem;
-  font-size: var(--text-lg);
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatar_small {
+  width: 1.75rem;
+  height: 1.75rem;
+  font-size: var(--text-sm);
+}
+
+.avatar_medium {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.avatar_large {
+  width: 6rem;
+  height: 6rem;
+  font-size: var(--text-xl);
 }
 
 .account_actions {
   display: flex;
-  flex-wrap: nowrap;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
   gap: var(--space-2);
   min-width: 0;
 }
 
 .account_actions > .btn {
-  flex: 1 1 0;
-  min-width: 0;
-  justify-content: center;
-  padding-inline: var(--space-2);
+  width: 100%;
+  justify-content: flex-start;
+}
+
+.profile_grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+@media (min-width: 52rem) {
+  .profile_grid {
+    grid-template-columns: 18rem minmax(0, 1fr);
+  }
 }
 
 .profile_card {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  max-width: 32rem;
+  min-width: 0;
   padding: var(--space-5);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
 }
 
-.profile_facts {
-  display: grid;
-  gap: var(--space-3);
+.profile_card h2 {
   margin: 0;
+  font-size: var(--text-lg);
 }
 
-.profile_facts dt {
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
+.profile_photo {
+  align-items: center;
+  text-align: center;
 }
 
-.profile_facts dd {
-  margin: 0;
-  overflow-wrap: anywhere;
+.profile_photo_text {
+  display: flex;
+  flex-direction: column;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.profile_photo_text > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile_buttons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.profile_buttons > .btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.profile_form_actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.profile_form_actions > .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  justify-content: center;
 }
 
 @media (prefers-reduced-motion: reduce) {

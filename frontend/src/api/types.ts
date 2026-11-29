@@ -9,6 +9,8 @@ export interface User {
   name: string;
   email: string;
   role: Role;
+  phone?: string | null;
+  avatar?: string | null;
 }
 
 export interface Category {

@@ -30,7 +30,7 @@ export function create_session(user_id: number): { token: string; expires_at: Da
 export function find_session_user(token: string): AuthUser | null {
   const row = db
     .prepare(
-      `SELECT u.id, u.name, u.email, u.role
+      `SELECT u.id, u.name, u.email, u.role, u.phone, u.avatar
        FROM session s JOIN "user" u ON u.id = s.user_id
        WHERE s.token_hash = ? AND s.expires_at > ?`,
     )
