@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { BrandMark } from '../ui/brand_mark';
 import { Icon, type IconName } from '../ui/icon';
-import { IconButton } from '../ui/button';
+import { Button, IconButton } from '../ui/button';
+import { Popover } from '../ui/popover';
 import { use_auth } from '../../state/auth';
 import { use_theme } from '../../state/theme';
 import { use_unread } from '../../state/unread';
@@ -42,6 +44,8 @@ export function AppShell() {
   const { count } = use_unread();
   const toast = use_toast();
   const navigate = useNavigate();
+  const [menu_anchor, set_menu_anchor] = useState<HTMLButtonElement | null>(null);
+  const [menu_open, set_menu_open] = useState(false);
   const items = nav_items(user?.role === 'admin', count);
 
   const sign_out = async () => {
@@ -78,7 +82,24 @@ export function AppShell() {
               <span className="user_name" title={user.email}>
                 {user.name}
               </span>
-              <IconButton icon="logout" label="Sign Out" onClick={sign_out} />
+              <IconButton ref={set_menu_anchor} icon="chevron_down" label="Account Menu" aria-haspopup="dialog" aria-expanded={menu_open} onClick={() => set_menu_open(!menu_open)} />
+              <Popover open={menu_open} anchor={menu_anchor} on_close={() => set_menu_open(false)} label="Account">
+                <div className="account_menu">
+                  <div className="account_info">
+                    <span className="account_avatar" aria-hidden="true">{user.name.slice(0, 1).toUpperCase()}</span>
+                    <span className="account_text">
+                      <strong title={user.name}>{user.name}</strong>
+                      <span className="muted" title={user.email}>{user.email}</span>
+                      <span className="muted">{user.role.charAt(0).toUpperCase() + user.role.slice(1)}</span>
+                    </span>
+                  </div>
+                  <div className="account_actions">
+                    <Button icon="home" data-autofocus onClick={() => { set_menu_open(false); navigate('/'); }}>Home</Button>
+                    <Button icon="user" onClick={() => { set_menu_open(false); navigate('/profile'); }}>Profile</Button>
+                    <Button icon="logout" onClick={() => { set_menu_open(false); void sign_out(); }}>Logout</Button>
+                  </div>
+                </div>
+              </Popover>
             </>
           ) : null}
         </div>
