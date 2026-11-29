@@ -30,7 +30,7 @@ export function create_app() {
   app.disable('x-powered-by');
   app.use(helmet());
   app.use(cors({ origin: (origin, done) => done(null, is_allowed_origin(origin)), credentials: true }));
-  app.use(express.json({ limit: '100kb' }));
+  app.use(express.json({ limit: '200kb' }));
   app.use(cookie_parser());
   app.use(origin_guard);
   app.use(load_session);

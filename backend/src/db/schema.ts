@@ -173,6 +173,8 @@ function add_column_if_missing(database: Db, table: string, column: string, defi
 
 export function apply_schema(database: Db): void {
   database.exec(SCHEMA_SQL);
+  add_column_if_missing(database, 'user', 'phone', 'TEXT');
+  add_column_if_missing(database, 'user', 'avatar', 'TEXT');
   add_column_if_missing(database, 'node', 'region', 'TEXT');
   add_column_if_missing(database, 'edge', 'geometry', 'TEXT');
 }
