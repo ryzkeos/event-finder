@@ -61,3 +61,8 @@ The backend is Node and Express with TypeScript over a local SQLite file. The fr
 - Redrew the logo as a monochrome mark and added the favicon.
 - Hid the native password reveal and the native date picker icon, themed the scrollbars, the autofill and the form control accents.
 - Allowed the private network origins on the frontend port.
+
+### v0.10 (2026-11-29) Account Menu
+
+- Replaced the logout button with an account menu that shows the profile info and has Home, Profile and Logout.
+- Added a profile page.

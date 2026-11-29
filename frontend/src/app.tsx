@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import { AppShell } from './components/layout/app_shell';
 import { ConfirmProvider } from './components/ui/modal';
 import { SkeletonRows } from './components/ui/states';
+import { ProfilePage } from './pages/profile_page';
 import { AlertsPage } from './pages/alerts_page';
 import { AuthPage } from './pages/auth_page';
 import { ExplorePage } from './pages/explore_page';
@@ -60,6 +61,7 @@ export function App() {
                         <Route path="trip" element={<TripPage />} />
                         <Route path="places" element={<PlacesPage />} />
                         <Route path="alerts" element={<AlertsPage />} />
+                        <Route path="profile" element={<ProfilePage />} />
                         <Route
                           path="admin/*"
                           element={
