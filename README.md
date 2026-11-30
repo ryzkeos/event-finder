@@ -71,3 +71,9 @@ The backend is Node and Express with TypeScript over a local SQLite file. The fr
 
 - You can add, change or remove your photo on the profile page, and edit your name, email, phone and password there.
 - The account menu now shows one button per row.
+
+### v0.12 (2026-11-30) Real Data Only
+
+- The seed now builds the roads, venues and sample events only from your OpenStreetMap files in `backend/osm/`. The made up sample town is gone, and the seed stops with a clear message when the folder has no json files.
+- Renamed `backend/osm_data` to `backend/osm` and added a query that exports a whole city by its name.
+- The profile photo card shows your full details, and the information and password cards always have the same height.
