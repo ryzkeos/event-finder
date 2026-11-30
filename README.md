@@ -77,3 +77,7 @@ The backend is Node and Express with TypeScript over a local SQLite file. The fr
 - The seed now builds the roads, venues and sample events only from your OpenStreetMap files in `backend/osm/`. The made up sample town is gone, and the seed stops with a clear message when the folder has no json files.
 - Renamed `backend/osm_data` to `backend/osm` and added a query that exports a whole city by its name.
 - The profile photo card shows your full details, and the information and password cards always have the same height.
+
+### v0.13 (2026-11-30) Login Art
+
+- The left side of the sign in and sign up pages is now a live route map: three event pins with travel times, a pulsing reach ring around you and lights moving along the roads. It follows the light and dark themes and stops moving when reduced motion is on.

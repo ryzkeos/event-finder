@@ -5,6 +5,20 @@ import { TextField } from '../components/ui/fields';
 import { error_message, field_errors } from '../api/client';
 import { use_auth } from '../state/auth';
 
+const ROUTES = [
+  { name: 'Night Market', minutes: '12 min', color: 'var(--line-1)', delay: '0s', path: 'M70 210 L150 210 L210 150 L320 150', pin_x: 262, pin_y: 128 },
+  { name: 'Open Mic', minutes: '8 min', color: 'var(--line-5)', delay: '1.2s', path: 'M70 210 L70 120 L140 60 L220 60', pin_x: 168, pin_y: 38 },
+  { name: 'Fun Run', minutes: '19 min', color: 'var(--line-6)', delay: '2.4s', path: 'M150 210 L150 262 L290 262 L330 222', pin_x: 214, pin_y: 284 }
+];
+
+const STOPS = [
+  { x: 150, y: 210, color: 'var(--line-1)' },
+  { x: 210, y: 150, color: 'var(--line-1)' },
+  { x: 70, y: 120, color: 'var(--line-5)' },
+  { x: 140, y: 60, color: 'var(--line-5)' },
+  { x: 150, y: 262, color: 'var(--line-6)' }
+];
+
 export function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
   const { user, login, signup } = use_auth();
   const navigate = useNavigate();
@@ -49,24 +63,51 @@ export function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
   return (
     <div className="auth_layout">
       <aside className="auth_art" aria-hidden="true">
-        <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
-          <g fill="none" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M-10 220 L90 220 L150 160 L260 160 L320 90 L420 90" stroke="var(--line-1)" />
-            <path d="M40 -10 L40 80 L120 160 L120 310" stroke="var(--line-5)" />
-            <path d="M-10 60 L200 60 L260 160 L260 310" stroke="var(--line-6)" />
-            <path d="M420 230 L330 230 L260 160" stroke="var(--line-3)" />
-          </g>
-          <g fill="var(--color-bg)" strokeWidth="5">
-            <circle cx="120" cy="160" r="12" stroke="var(--color-text)" />
-            <circle cx="260" cy="160" r="12" stroke="var(--color-text)" />
-            <circle cx="90" cy="220" r="9" stroke="var(--line-1)" />
-            <circle cx="320" cy="90" r="9" stroke="var(--line-1)" />
-            <circle cx="40" cy="80" r="9" stroke="var(--line-5)" />
-            <circle cx="200" cy="60" r="9" stroke="var(--line-6)" />
-            <circle cx="330" cy="230" r="9" stroke="var(--line-3)" />
-          </g>
+        <div className="auth_art_brand">
+          <span className="auth_art_mark" />
+          Event Horizon
+        </div>
+
+        <svg className="auth_art_map" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet">
+          <circle className="auth_art_reach" cx="70" cy="210" r="46" />
+          <circle className="auth_art_reach auth_art_reach_late" cx="70" cy="210" r="46" />
+          {ROUTES.map((route) => (
+            <g key={route.name}>
+              <path className="auth_art_road" d={route.path} pathLength={100} stroke={route.color} />
+              <path className="auth_art_comet" d={route.path} pathLength={100} stroke={route.color} style={{ animationDelay: route.delay, color: route.color }} />
+            </g>
+          ))}
+          {STOPS.map((stop) => (
+            <circle key={`${stop.x}-${stop.y}`} className="auth_art_stop" cx={stop.x} cy={stop.y} r="6" stroke={stop.color} />
+          ))}
+          <circle className="auth_art_you" cx="70" cy="210" r="9" />
+          <circle className="auth_art_you_dot" cx="70" cy="210" r="3.5" />
+          <text className="auth_art_you_label" x="70" y="238" textAnchor="middle">
+            You
+          </text>
+          {ROUTES.map((route) => (
+            <g key={`${route.name}-pin`} transform={`translate(${route.pin_x} ${route.pin_y})`}>
+              <rect className="auth_art_pin" x="0" y="-11" width={route.name.length * 6.4 + 34} height="22" rx="11" stroke={route.color} />
+              <circle cx="11" cy="0" r="3.5" fill={route.color} />
+              <text className="auth_art_pin_text" x="21" y="3.8">
+                {route.name}
+              </text>
+              <text className="auth_art_pin_time" x={route.name.length * 6.4 + 24} y="3.8" textAnchor="end" fill={route.color}>
+                {route.minutes}
+              </text>
+            </g>
+          ))}
         </svg>
-        <p className="auth_art_text">Events Are Stops on a Map of Your Town. See Which Ones You Can Reach in Time.</p>
+
+        <div className="auth_art_copy">
+          <p className="auth_art_text">Find Events You Can Reach in Time.</p>
+          <p className="auth_art_sub">Every Event Is a Stop on a Map of Your Town.</p>
+          <ul className="auth_art_chips">
+            <li>Travel Times</li>
+            <li>Plans</li>
+            <li>Alerts</li>
+          </ul>
+        </div>
       </aside>
 
       <main className="auth_panel">

@@ -270,28 +270,183 @@
 .auth_art {
   display: none;
   position: relative;
-  background: var(--color-graph-bg);
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-6);
+  padding: var(--space-8);
   overflow: hidden;
+  background:
+    radial-gradient(60% 50% at 25% 70%, var(--color-graph-reach), transparent 70%),
+    linear-gradient(var(--color-graph-grid) 1px, transparent 1px) 0 0 / 2.5rem 2.5rem,
+    linear-gradient(90deg, var(--color-graph-grid) 1px, transparent 1px) 0 0 / 2.5rem 2.5rem,
+    var(--color-graph-bg);
 }
 
-.auth_art svg {
-  position: absolute;
-  inset: 0;
+.auth_art_brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+}
+
+.auth_art_mark {
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: var(--radius-pill);
+  border: 3px solid var(--color-primary);
+  box-shadow: 0 0 0 4px var(--color-primary-soft);
+}
+
+.auth_art_map {
+  flex: 1;
+  min-height: 0;
   width: 100%;
-  height: 100%;
+  max-height: 32rem;
+  align-self: center;
+  overflow: visible;
+}
+
+.auth_art_road,
+.auth_art_comet {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.auth_art_road {
+  stroke-width: 7;
+  opacity: 0.35;
+}
+
+.auth_art_comet {
+  stroke-width: 7;
+  stroke-dasharray: 9 91;
+  animation: auth_art_travel 3.6s linear infinite;
+  filter: drop-shadow(0 0 4px currentColor);
+}
+
+.auth_art_stop {
+  fill: var(--color-graph-bg);
+  stroke-width: 3.5;
+}
+
+.auth_art_you {
+  fill: var(--color-graph-bg);
+  stroke: var(--color-text);
+  stroke-width: 3.5;
+}
+
+.auth_art_you_dot {
+  fill: var(--color-primary);
+}
+
+.auth_art_you_label,
+.auth_art_pin_text,
+.auth_art_pin_time {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: var(--weight-bold);
+}
+
+.auth_art_you_label,
+.auth_art_pin_text {
+  fill: var(--color-text);
+}
+
+.auth_art_pin {
+  fill: var(--color-surface);
+  stroke-width: 1.5;
+}
+
+.auth_art_reach {
+  fill: var(--color-primary-soft);
+  stroke: var(--color-primary);
+  stroke-width: 1.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: auth_art_pulse 3.6s ease-out infinite;
+}
+
+.auth_art_reach_late {
+  animation-delay: 1.8s;
+}
+
+.auth_art_copy {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 28rem;
 }
 
 .auth_art_text {
-  position: absolute;
-  left: var(--space-8);
-  right: var(--space-8);
-  bottom: var(--space-8);
   margin: 0;
-  max-width: 24rem;
   font-family: var(--font-display);
-  font-size: var(--text-xl);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-bold);
   line-height: var(--leading-tight);
-  text-shadow: 0 0 12px var(--color-graph-bg), 0 0 4px var(--color-graph-bg);
+}
+
+.auth_art_sub {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-md);
+}
+
+.auth_art_chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.auth_art_chips li {
+  padding: var(--space-1) var(--space-4);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+@keyframes auth_art_travel {
+  from {
+    stroke-dashoffset: 9;
+  }
+
+  to {
+    stroke-dashoffset: -91;
+  }
+}
+
+@keyframes auth_art_pulse {
+  from {
+    transform: scale(0.5);
+    opacity: 0.9;
+  }
+
+  to {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth_art_comet,
+  .auth_art_reach {
+    animation: none;
+  }
+
+  .auth_art_comet {
+    display: none;
+  }
+
+  .auth_art_reach {
+    opacity: 0.35;
+    transform: scale(1.4);
+  }
 }
 
 .auth_panel {
@@ -333,7 +488,7 @@
   }
 
   .auth_art {
-    display: block;
+    display: flex;
   }
 }
 
