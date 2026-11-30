@@ -1,10 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Db } from '../db/connection.js';
-import { parse_overpass, parse_venues, spread_pick, type ImportedGraph, type OsmExport, type OsmVenue } from '../graph/osm_import.js';
+import { parse_overpass, parse_venues, type ImportedGraph, type OsmExport, type OsmVenue } from '../graph/osm_import.js';
 import { times_from_distance } from '../graph/index.js';
 
-export const OSM_DIR = path.resolve(import.meta.dirname, '../../osm_data');
+export const OSM_DIR = path.resolve(import.meta.dirname, '../../osm');
 
 export interface OsmRegion {
   region: string;
@@ -52,23 +52,6 @@ export function insert_region(db: Db, region: OsmRegion, node_type: (key: string
     insert_edge.run(ids.get(edge.from_key), ids.get(edge.to_key), edge.distance_m, times.walk_time_s, times.bike_time_s, times.drive_time_s, edge.is_one_way ? 1 : 0, edge.road_name, JSON.stringify(edge.geometry));
   }
   return ids;
-}
-
-export function pick_venues(regions: OsmRegion[], count: number): { region: OsmRegion; key: string }[] {
-  const per_region = regions.map((region) => spread_pick(region.graph.nodes, Math.ceil(count / regions.length) + 2));
-  const picked: { region: OsmRegion; key: string }[] = [];
-  for (let round = 0; picked.length < count; round += 1) {
-    let added = false;
-    regions.forEach((region, index) => {
-      const node = per_region[index][round];
-      if (node && picked.length < count) {
-        picked.push({ region, key: node.key });
-        added = true;
-      }
-    });
-    if (!added) break;
-  }
-  return picked;
 }
 
 export interface VenueWish {

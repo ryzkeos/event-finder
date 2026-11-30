@@ -13,3 +13,4 @@ backend/uploads/
 .vite/
 coverage/
 *.tsbuildinfo
+backend/osm/*.json

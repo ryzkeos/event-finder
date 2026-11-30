@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { config } from '../config.js';
 import { db } from '../db/connection.js';
 import { apply_schema } from '../db/schema.js';
-import { init_graph, times_from_distance, verify_graph } from '../graph/index.js';
+import { init_graph, verify_graph } from '../graph/index.js';
 import {
   CATEGORIES,
   SAMPLE_EVENTS,
@@ -14,8 +14,7 @@ import {
   TRAFFIC_RULES,
   type When,
 } from './sample_data.js';
-import { build_town_graph, NAMED_NODES } from './town_graph.js';
-import { assign_venues, insert_region, load_osm_regions, pick_venues } from './osm_graph.js';
+import { assign_venues, insert_region, load_osm_regions, OSM_DIR } from './osm_graph.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const HOUR_MS = 60 * 60 * 1000;
@@ -91,10 +90,18 @@ const RESET_ORDER = [
   '"user"',
 ];
 
-const pick_ids = new Map<string, Map<string, string>>();
-const pick_venue = new Map<string, string>();
-
 const insert_id = (result: { lastInsertRowid: number | bigint }) => Number(result.lastInsertRowid);
+
+const osm_regions = load_osm_regions();
+if (osm_regions.length === 0) {
+  console.error(`no osm json files found in ${OSM_DIR}. export your area with the overpass queries in osm/README.md, save the files there, then run the seed again.`);
+  process.exit(1);
+}
+const assigned = assign_venues(osm_regions, SAMPLE_EVENTS.map((event) => ({ key: event.key, kinds: event.venue_kinds, match: event.venue_match })));
+if (!assigned) {
+  console.error('the osm files have no named places (schools, parks, halls, courts). use the overpass queries in osm/README.md so the sample events have venues.');
+  process.exit(1);
+}
 
 const run_seed = db.transaction(() => {
   if (force_reset) {
@@ -132,69 +139,23 @@ const run_seed = db.transaction(() => {
     region: string;
   }
   const venue_nodes = new Map<string, VenueNode>();
-  const osm_regions = load_osm_regions();
 
-  const assigned = osm_regions.length > 0 ? assign_venues(osm_regions, SAMPLE_EVENTS.map((event) => ({ key: event.key, kinds: event.venue_kinds, match: event.venue_match }))) : null;
-
-  if (assigned) {
-    const names = new Map<string, Map<string, string>>();
-    for (const assignment of assigned.values()) {
-      const labels = names.get(assignment.region.region) ?? new Map<string, string>();
-      if (!labels.has(assignment.node_key)) labels.set(assignment.node_key, assignment.name);
-      names.set(assignment.region.region, labels);
-    }
-    const node_ids = new Map<string, number>();
-    for (const region of osm_regions) {
-      const labels = names.get(region.region) ?? new Map<string, string>();
-      const ids = insert_region(db, region, (key) => (labels.has(key) ? 'venue' : 'junction'), (key) => labels.get(key));
-      for (const [key, id] of ids) node_ids.set(`${region.region}:${key}`, id);
-    }
-    for (const [event_key, assignment] of assigned) {
-      const node = assignment.region.graph.nodes.find((item) => item.key === assignment.node_key)!;
-      const label = names.get(assignment.region.region)!.get(assignment.node_key)!;
-      venue_nodes.set(event_key, { id: node_ids.get(`${assignment.region.region}:${assignment.node_key}`)!, name: label, lat: node.lat, lng: node.lng, region: assignment.region.region });
-    }
-  } else if (osm_regions.length > 0) {
-    const venue_keys = [...new Set(SAMPLE_EVENTS.map((event) => event.venue_key))];
-    const picks = pick_venues(osm_regions, venue_keys.length);
-    picks.forEach((pick, index) => {
-      const label = NAMED_NODES[venue_keys[index]]?.name;
-      const venue_key = venue_keys[index];
-      const ids = pick_ids.get(pick.region.region) ?? new Map<string, string>();
-      ids.set(pick.key, label ?? venue_key);
-      pick_ids.set(pick.region.region, ids);
-      pick_venue.set(`${pick.region.region}:${pick.key}`, venue_key);
-    });
-    for (const region of osm_regions) {
-      const labels = pick_ids.get(region.region) ?? new Map<string, string>();
-      const ids = insert_region(
-        db,
-        region,
-        (key) => (labels.has(key) ? 'venue' : 'junction'),
-        (key) => labels.get(key),
-      );
-      for (const [key, label] of labels) {
-        const node = region.graph.nodes.find((item) => item.key === key)!;
-        venue_nodes.set(pick_venue.get(`${region.region}:${key}`)!, { id: ids.get(key)!, name: label, lat: node.lat, lng: node.lng, region: region.region });
-      }
-    }
-  } else {
-    const town = build_town_graph();
-    const node_ids = new Map<string, number>();
-    const insert_node = db.prepare('INSERT INTO node (name, lat, lng, type, region) VALUES (?, ?, ?, ?, ?)');
-    for (const node of town.nodes) {
-      node_ids.set(node.key, insert_id(insert_node.run(node.name, node.lat, node.lng, node.type, 'Sample Town')));
-      venue_nodes.set(node.key, { id: node_ids.get(node.key)!, name: node.name, lat: node.lat, lng: node.lng, region: 'Sample Town' });
-    }
-    const insert_edge = db.prepare(
-      `INSERT INTO edge (from_node_id, to_node_id, distance_m, walk_time_s, bike_time_s, drive_time_s,
-                         is_one_way, is_blocked, road_name)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    );
-    for (const edge of town.edges) {
-      const times = times_from_distance(edge.distance_m);
-      insert_edge.run(node_ids.get(edge.from_key), node_ids.get(edge.to_key), edge.distance_m, times.walk_time_s, times.bike_time_s, times.drive_time_s, edge.is_one_way ? 1 : 0, edge.is_blocked ? 1 : 0, edge.road_name);
-    }
+  const names = new Map<string, Map<string, string>>();
+  for (const assignment of assigned.values()) {
+    const labels = names.get(assignment.region.region) ?? new Map<string, string>();
+    if (!labels.has(assignment.node_key)) labels.set(assignment.node_key, assignment.name);
+    names.set(assignment.region.region, labels);
+  }
+  const node_ids = new Map<string, number>();
+  for (const region of osm_regions) {
+    const labels = names.get(region.region) ?? new Map<string, string>();
+    const ids = insert_region(db, region, (key) => (labels.has(key) ? 'venue' : 'junction'), (key) => labels.get(key));
+    for (const [key, id] of ids) node_ids.set(`${region.region}:${key}`, id);
+  }
+  for (const [event_key, assignment] of assigned) {
+    const node = assignment.region.graph.nodes.find((item) => item.key === assignment.node_key)!;
+    const label = names.get(assignment.region.region)!.get(assignment.node_key)!;
+    venue_nodes.set(event_key, { id: node_ids.get(`${assignment.region.region}:${assignment.node_key}`)!, name: label, lat: node.lat, lng: node.lng, region: assignment.region.region });
   }
 
   const insert_rule = db.prepare(
@@ -213,7 +174,7 @@ const run_seed = db.transaction(() => {
   const event_ids = new Map<string, number>();
   const event_times = new Map<string, { start: number; end: number }>();
   for (const event of SAMPLE_EVENTS) {
-    const node = venue_nodes.get(assigned ? event.key : event.venue_key)!;
+    const node = venue_nodes.get(event.key)!;
     const { start, end } = resolve_when(event.when);
     const event_id = insert_id(
       insert_event.run(

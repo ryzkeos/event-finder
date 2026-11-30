@@ -57,15 +57,15 @@ npm run dev
 
 ## Road data
 
-The venue map and the travel times come from OpenStreetMap exports kept in `backend/osm_data`.
+The venue map and the travel times come from OpenStreetMap exports kept in `backend/osm`.
 
-1. Open https://overpass-turbo.eu and run one of the queries in `backend/osm_data/README.md`.
-2. Export the result as "raw OSM data" and save it in `backend/osm_data/` with the area name, for example `plv_area.json`. Each file becomes one area in the app.
+1. Open https://overpass-turbo.eu and run one of the queries in `backend/osm/README.md`.
+2. Export the result as "raw OSM data" and save it in `backend/osm/` with the area name, for example `plv_area.json`. Each file becomes one area in the app.
 3. Load it:
 
 ```bash
 cd backend
-npm run import_osm -- --file osm_data/plv_area.json --region "PLV"
+npm run import_osm -- --file osm/plv_area.json --region "PLV"
 ```
 
 Then restart the backend. A fresh database with the areas is built with `npm run seed:reset`.

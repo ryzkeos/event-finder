@@ -2,7 +2,7 @@
 
 put openstreetmap road exports here as `.json` files. each file becomes one area (region) in the app. the file name is the area name, so `school_area.json` shows up as "School Area".
 
-when this folder has no json files, the seed script uses the made-up sample town instead.
+the seed script needs at least one json file here. it has no built in sample town, so every road and venue comes from your files.
 
 ## how to export an area
 
@@ -32,11 +32,26 @@ for the other areas, change only the first line after `[out:json]`:
 - people's park: `nwr["name"~"People.s Park"]->.anchor;` save as `peoples_park.json`
 - city hall area (more schools and courts): `nwr["name"~"Valenzuela City Hall"]->.anchor;` save as `city_hall_area.json`
 
+to export a whole city or town instead of the area around a landmark, use the area name:
+
+```
+[out:json][timeout:120];
+area["name"="Valenzuela"]["admin_level"="5"]->.a;
+(
+  way(area.a)["highway"~"^(motorway_link|trunk|trunk_link|primary|primary_link|secondary|secondary_link|tertiary|tertiary_link|unclassified|residential|living_street|road)$"];
+  nwr(area.a)["name"]["amenity"~"^(university|college|school|community_centre|theatre|events_venue|townhall|arts_centre)$"];
+  nwr(area.a)["name"]["leisure"~"^(pitch|sports_centre|stadium|sports_hall|park)$"];
+);
+out center body;
+>;
+out skel qt;
+```
+
 if a query returns nothing, search the place name in overpass turbo first and use the exact name you see there. you can also use any other landmark, and each file becomes its own area.
 
 ## load it
 
-- fresh database with these areas: `npm run seed:reset`
+- fresh database with these areas and the sample events placed on your venues: `npm run seed:reset`
 - add one area to an existing database (no events are touched): `npm run import_osm -- --file osm_data/town_center.json --region "Town Center"` and restart the backend.
 
 ## what the importer does

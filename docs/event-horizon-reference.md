@@ -35,7 +35,7 @@ npm install
 
 ## Real roads
 
-The seed graph is a made-up town by default. To match the map tiles, export real roads from OpenStreetMap and drop the files into `backend/osm_data/`. See `backend/osm_data/README.md` for the steps. Each file becomes an area you can switch between on the map.
+The seed graph comes from your OpenStreetMap exports in `backend/osm/`; there is no built in sample town. See `backend/osm/README.md` for the steps. Each file becomes an area you can switch between on the map.
 
 ## Usage
 
@@ -102,6 +102,6 @@ Published: 2026-11-23
 - v0.2: user api for events, routes, rsvp and waitlist, reviews, saved places, trips and notifications
 - v0.3: admin api for events, uploads, graph editor, traffic rules, categories, moderation, dashboard, export and audit log
 - v0.4: react frontend for users and admins, leaflet map with offline graph view fallback, light and dark themes
-- v0.5: real road data import from openstreetmap exports (see backend/osm_data), roads keep their curve, area picker
+- v0.5: real road data import from openstreetmap exports (see backend/osm), roads keep their curve, area picker
 - v0.6: renamed to Event Horizon, interface and sample data text follow one style: title case for one or two sentences or phrases, sentence case for three or more sentences
 - v0.7: events and venues are now set in valenzuela city: the importer reads real place names (schools, courts, parks, halls) from the export, and the sample events are contests and concerts
