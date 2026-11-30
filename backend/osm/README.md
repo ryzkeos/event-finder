@@ -36,7 +36,7 @@ to export a whole city or town instead of the area around a landmark, use the ar
 
 ```
 [out:json][timeout:120];
-area["name"="Valenzuela"]["admin_level"="5"]->.a;
+area["name"~"Valenzuela"]["boundary"="administrative"]["admin_level"="6"]->.a;
 (
   way(area.a)["highway"~"^(motorway_link|trunk|trunk_link|primary|primary_link|secondary|secondary_link|tertiary|tertiary_link|unclassified|residential|living_street|road)$"];
   nwr(area.a)["name"]["amenity"~"^(university|college|school|community_centre|theatre|events_venue|townhall|arts_centre)$"];
