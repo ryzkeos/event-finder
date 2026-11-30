@@ -94,12 +94,12 @@ const insert_id = (result: { lastInsertRowid: number | bigint }) => Number(resul
 
 const osm_regions = load_osm_regions();
 if (osm_regions.length === 0) {
-  console.error(`no osm json files found in ${OSM_DIR}. export your area with the overpass queries in osm/README.md, save the files there, then run the seed again.`);
+  console.error(`no osm json files found in ${OSM_DIR}. export your area with the overpass queries in backend/osm/README.md, save the files there, then run the seed again.`);
   process.exit(1);
 }
 const assigned = assign_venues(osm_regions, SAMPLE_EVENTS.map((event) => ({ key: event.key, kinds: event.venue_kinds, match: event.venue_match })));
 if (!assigned) {
-  console.error('the osm files have no named places (schools, parks, halls, courts). use the overpass queries in osm/README.md so the sample events have venues.');
+  console.error('the osm files have no named places (schools, parks, halls, courts). use the overpass queries in backend/osm/README.md so the sample events have venues.');
   process.exit(1);
 }
 

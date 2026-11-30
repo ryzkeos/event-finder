@@ -52,7 +52,7 @@ if a query returns nothing, search the place name in overpass turbo first and us
 ## load it
 
 - fresh database with these areas and the sample events placed on your venues: `npm run seed:reset`
-- add one area to an existing database (no events are touched): `npm run import_osm -- --file osm_data/town_center.json --region "Town Center"` and restart the backend.
+- add one area to an existing database (no events are touched): `npm run import_osm -- --file osm/town_center.json --region "Town Center"` and restart the backend.
 
 ## what the importer does
 
