@@ -6,9 +6,9 @@ import { error_message, field_errors } from '../api/client';
 import { use_auth } from '../state/auth';
 
 const ROUTES = [
-  { name: 'Night Market', minutes: '12 min', color: 'var(--line-1)', delay: '0s', path: 'M70 210 L150 210 L210 150 L320 150', pin_x: 262, pin_y: 128 },
-  { name: 'Open Mic', minutes: '8 min', color: 'var(--line-5)', delay: '1.2s', path: 'M70 210 L70 120 L140 60 L220 60', pin_x: 168, pin_y: 38 },
-  { name: 'Fun Run', minutes: '19 min', color: 'var(--line-6)', delay: '2.4s', path: 'M150 210 L150 262 L290 262 L330 222', pin_x: 214, pin_y: 284 }
+  { name: 'Night Market', minutes: '12 min', color: 'var(--line-1)', delay: '0s', path: 'M70 210 L150 210 L210 150 L320 150', pin_x: 222, pin_y: 126 },
+  { name: 'Open Mic', minutes: '8 min', color: 'var(--line-5)', delay: '1.2s', path: 'M70 210 L70 120 L140 60 L220 60', pin_x: 150, pin_y: 36 },
+  { name: 'Fun Run', minutes: '19 min', color: 'var(--line-6)', delay: '2.4s', path: 'M150 210 L150 262 L290 262 L330 222', pin_x: 196, pin_y: 284 }
 ];
 
 const STOPS = [
@@ -85,18 +85,21 @@ export function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
           <text className="auth_art_you_label" x="70" y="238" textAnchor="middle">
             You
           </text>
-          {ROUTES.map((route) => (
-            <g key={`${route.name}-pin`} transform={`translate(${route.pin_x} ${route.pin_y})`}>
-              <rect className="auth_art_pin" x="0" y="-11" width={route.name.length * 6.4 + 34} height="22" rx="11" stroke={route.color} />
-              <circle cx="11" cy="0" r="3.5" fill={route.color} />
-              <text className="auth_art_pin_text" x="21" y="3.8">
-                {route.name}
-              </text>
-              <text className="auth_art_pin_time" x={route.name.length * 6.4 + 24} y="3.8" textAnchor="end" fill={route.color}>
-                {route.minutes}
-              </text>
-            </g>
-          ))}
+          {ROUTES.map((route) => {
+            const pin_width = 21 + route.name.length * 7 + 16 + route.minutes.length * 6.6 + 10;
+            return (
+              <g key={`${route.name}-pin`} transform={`translate(${route.pin_x} ${route.pin_y})`}>
+                <rect className="auth_art_pin" x="0" y="-11" width={pin_width} height="22" rx="11" stroke={route.color} />
+                <circle cx="11" cy="0" r="3.5" fill={route.color} />
+                <text className="auth_art_pin_text" x="21" y="3.8">
+                  {route.name}
+                </text>
+                <text className="auth_art_pin_time" x={pin_width - 10} y="3.8" textAnchor="end" fill={route.color}>
+                  {route.minutes}
+                </text>
+              </g>
+            );
+          })}
         </svg>
 
         <div className="auth_art_copy">
